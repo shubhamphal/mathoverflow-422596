@@ -4648,7 +4648,7 @@ private lemma qaO {P : zS} (hP : zA P) : ∃ μ : ZV (ℤ → Bool),IsStrictlyEr
  have :=qo hP;have eb:=qcM hP;have es:=qU hP
  let μ : ZV (ℤ → Bool) :=MeasureTheory.Measure.map (qZ P) (qa P)
  have ec:qa P (yF P)ᶜ = 0 :=(prob_compl_eq_zero_iff (qcE P)).mpr (qbt hP)
- have ei:XY μ :=MeasureTheory.isProbabilityMeasure_map eb.aemeasurable
+ have ei:XY μ :=(MeasureTheory.Measure.isProbabilityMeasure_map_iff eb.aemeasurable).mpr this
  have eh:=qL P hP.m_le (Ya hP) (Yb hP);have hμX : μ (Xp P)=1:=by
   rw[XB eb eh.1.measurableSet]
   exact WB prob_le_one ((qbt hP).symm.le.trans (Zi (fun x hx=>qcr hP hx)))
