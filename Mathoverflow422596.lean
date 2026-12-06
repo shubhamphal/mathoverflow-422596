@@ -2921,7 +2921,8 @@ private lemma qch {α : Type*} [MeasurableSpace α] {ν : ZV α} [XY ν]
    (p:=1) (q:=2) (by norm_num)
   have eh:eLpNorm (Y : α → ℝ) 2 ν ≠ ⊤:=et.ne;have ek:=toReal_mono eh er;rw[←Lp.norm_def Y] at ek
   have eo:(eLpNorm (Y : α → ℝ) 1 ν).toReal = ∫ x,‖(Y : α → ℝ) x‖ ∂ν:=by
-   rw[integral_norm_eq_lintegral_enorm (Lp.aestronglyMeasurable Y),eLpNorm_one_eq_lintegral_enorm]
+   rw[integral_norm_eq_lintegral_enorm (Lp.aestronglyMeasurable Y),
+    eLpNorm_one_eq_lintegral_enorm (Lp.aestronglyMeasurable Y)]
   rwa[eo] at ek
  exact eg
 private lemma qcB {P : zS} (hP : zA P) : IsErgodicFor (qd P) (qa P) := by
@@ -3866,7 +3867,7 @@ private lemma qcD {P : zS} (hP : zA P) {s : ℕ → ℕ} (eu : ∀ ℓ : ℕ, 1 
   have h1:=eLpNorm_le_eLpNorm_of_exponent_le (μ:=qa P) (f:=g) (p:=1) (q:=2) (by norm_num)
   have ew:=toReal_mono eb.ne h1;have eE:(eLpNorm g 1 (qa P)).toReal = ∫ x,|g x| ∂(qa P):=by
    have :=integral_norm_eq_lintegral_enorm eb.aestronglyMeasurable;simp only[norm_eq_abs] at this
-   rw[this,eLpNorm_one_eq_lintegral_enorm]
+   rw[this,eLpNorm_one_eq_lintegral_enorm eb.aestronglyMeasurable]
   have eA:(eLpNorm g 2 (qa P)).toReal^2 = ∫ x,(g x)^2 ∂(qa P):=by
    have h2:=MemLp.eLpNorm_eq_integral_rpow_norm
     (by norm_num:(2:ENNReal)≠0) (by norm_num:(2:ENNReal) ≠ ⊤) eb
