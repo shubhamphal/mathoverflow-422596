@@ -1,0 +1,1095 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array,booktabs}
+\usepackage[final,expansion=false]{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{mainthm}{Theorem}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\allowdisplaybreaks
+\raggedbottom
+\emergencystretch=1.5em
+
+\title[Minimal Strongly Mixing Subshifts of Near-Linear Complexity]{Minimal Zero-Entropy Measure-Theoretically Strongly Mixing Subshifts of Near-Linear Word Complexity}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 37B10, 37A25; Secondary 28D05, 37B05, 37B40, 68R15}
+\keywords{Minimal subshifts, strong mixing, strict ergodicity, topological mixing, word complexity, zero topological entropy, rank-one transformations, staircase cutting and stacking, computable subshifts, symbolic dynamics}
+
+\begin{document}
+
+\begin{abstract}
+We give an explicit, purely combinatorial family of binary subshifts over $\mathbb{Z}$ that are
+simultaneously topologically minimal, uniquely ergodic, topologically strongly mixing,
+measure-theoretically strongly mixing (with respect to their unique shift-invariant Borel
+probability measure), uncountable, and of zero topological entropy with near-linear word complexity,
+resolving an open question posed by Ronnie Pavlov. Whereas classical rank-one and
+elevated-staircase subshifts insert runs of a fixed spacer symbol and therefore contain a fixed
+point and fail to be minimal, our \emph{dual-block minimal elevated staircase} builds a coupled pair of
+finite words $(B_n, B'_n)$ satisfying $|B'_n| = |B_n| + 1$ at every stage and forms the $j$-th
+stage-$n$ staircase spacer as a single-transition concatenation
+$S_{n, j} = B_{m_n}^{2 a_n - j} (B'_{m_n})^{a_n + j}$ drawn from a slowly diverging earlier stage
+$m_n \le n$, with $B'_{n+1}$ obtained from $B_{n+1}$ by replacing only $S_{n, 0}$ with $S_{n, 1}$.
+This preserves exact unit-step arithmetic spacer lengths $|S_{n, j}| = a_n (3 |B_{m_n}| + 1) + j$
+for elevated-staircase strong mixing while forcing bounded-gap recurrence of every stage word and
+confining higher-stage factor growth to a single $B_{m_k} B'_{m_k}$ junction.
+
+Instantiating the schedule with a parameter-free pure-integer recursion yields a single explicit
+strictly ergodic, topologically and measure-theoretically strongly mixing binary subshift $X_{*}$
+whose language is primitive recursive (hence computable) and whose word complexity satisfies
+$p_{X_{*}}(q) \le C q (\log q) (\log \log \log q)^2$ for all $q \ge 16$, together with
+$\sum_{q=1}^{\infty} 1 / p_{X_{*}}(q) = \infty$. Across general prescribed rates, we realize
+$p_X(q) = o(f(q))$ for every eventually positive $f$ with $f(q) / q$ eventually nondecreasing and
+$\sum_{n=0}^{\infty} n! / f(n!) < \infty$ (in particular whenever
+$\sum_{q=1}^{\infty} 1 / f(q) < \infty$), and we realize $p_X(q_k) = o(f(q_k))$ along a strictly
+increasing sequence $(q_k)$ for every superlinear $f(q) / q \to \infty$ without monotonicity or
+summability hypotheses. A self-contained companion proof of the universal superlinear lower bound
+$p_X(q) / q \to \infty$ for non-Dirac strongly mixing subshifts establishes near-optimality, and
+all results are formally verified in Lean 4 without unproved assumptions.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Formulation of the problem}
+
+Let $\Sigma = \{0, 1\}$ carry the discrete topology, let $\Sigma^{\mathbb{Z}}$ carry the compact metrizable product topology, and let $\sigma : \Sigma^{\mathbb{Z}} \to \Sigma^{\mathbb{Z}}$, $(\sigma x)_i = x_{i+1}$, denote the two-sided left shift. A \emph{subshift} is a nonempty closed subset $X \subseteq \Sigma^{\mathbb{Z}}$ satisfying $\sigma(X) = X$. Its \emph{language} $\mathcal{L}(X)$ is the set of finite words $w \in \Sigma^{*}$ occurring as contiguous blocks $x_{[j, j + |w|)}$ of points $x \in X$, its \emph{word complexity} is $p_X(q) = |\{w \in \mathcal{L}(X) : |w| = q\}|$ for $q \in \mathbb{N}$, and its \emph{topological entropy} is $h_{\mathrm{top}}(X) = \lim_{q \to \infty} q^{-1} \log p_X(q)$; in particular $X$ has zero topological entropy when $q^{-1} \log p_X(q) \to 0$. A subshift $X$ is \emph{minimal} if every $x \in X$ has dense two-sided $\sigma$-orbit in $X$ (equivalently, every $w \in \mathcal{L}(X)$ occurs in every $x \in X$ with uniformly bounded gaps), \emph{uniquely ergodic} if it carries a unique $\sigma$-invariant Borel probability measure $\mu$ with $\mu(X) = 1$, \emph{strictly ergodic} if it is both minimal and uniquely ergodic, and \emph{measure-theoretically strongly mixing} for a $\sigma$-invariant Borel probability measure $\mu$ on $X$ if
+
+\begin{equation}\label{eq:1}
+\lim_{t \to \infty} \mu(A \cap \sigma^{-t} B) = \mu(A)\,\mu(B)
+\end{equation}
+for all Borel subsets $A, B \subseteq \Sigma^{\mathbb{Z}}$. Excluding the degenerate one-point subshift (where $\mu$ is a Dirac mass on a fixed point $0^{\infty}$ or $1^{\infty}$ and $p_X(q) = 1$), any measure-theoretically strongly mixing invariant probability measure on a subshift is automatically non-atomic and forces $X$ to be uncountable.
+
+On May 15, 2022, Ronnie Pavlov \cite{ref31} (\emph{Construction of minimal zero entropy measure-theoretically strong mixing subshift}, MathOverflow question 422596) asked for an explicit construction of a nontrivial subshift over $\mathbb{Z}$ that is simultaneously:
+
+\begin{enumerate}
+\item topologically minimal,
+\item of zero topological entropy, and
+\item measure-theoretically strongly mixing for some $\sigma$-invariant Borel probability measure,
+\end{enumerate}
+with particular emphasis on determining how small the word complexity $p_X(q)$ of such a minimal subshift can be. (A subsequent comment by Algernon on the post noted the degenerate single-point subshift, which we exclude throughout by requiring $X$ to be nontrivial, and in fact uncountable with non-atomic $\mu$.) As Pavlov observed \cite{ref31}, the Jewett--Krieger theorem \cite{ref24,ref26} (and its topologically mixing refinement by Lehrer \cite{ref27}) guarantees abstractly that every ergodic aperiodic zero-entropy probability-preserving transformation---for instance a strongly mixing rank-one staircase transformation \cite{ref1}---is measure-theoretically isomorphic to a strictly ergodic (even topologically mixing) zero-entropy subshift, yet its tower-perturbation proof provides no explicit symbolic description and no subexponential control over $p_X(q)$.
+
+\subsection{Relation to prior work}
+
+The interplay among topological minimality, measure-theoretic strong mixing, and low word complexity brings two classical obstacles into direct conflict.
+
+On the \textbf{existence and low-complexity mixing side} (without minimality), Smorodinsky conjectured and Adams \cite{ref1} proved that the rank-one staircase transformation is measure-theoretically strongly mixing whenever $r_n \to \infty$ and $r_n^2 / h_n \to 0$; Creutz and Silva \cite{ref10,ref11} generalized mixing to polynomial and restricted-growth staircases, and Kalikow \cite{ref25}, Host \cite{ref23}, and Ryzhikov \cite{ref34} investigated higher-order mixing for rank-one systems. Symbolic encodings of rank-one transformations (see Ferenczi \cite{ref18} and Adams, Ferenczi, and Petersen \cite{ref2}) replace tower spacers by runs $1^{s_{n, j}}$ of a single spacer letter. Using \emph{extremely elevated staircases} with spacer blocks $1^{c_n + j}$ ($0 \le j < r_n$, $c_n \gg h_{n-1}$), Creutz, Pavlov, and Rodock \cite[Theorems 1.1 and 1.2]{ref9} constructed (non-minimal) strongly mixing subshifts with $p_X(q) = o(f(q))$ whenever $\sum_{q=1}^{\infty} 1 / f(q) < \infty$ (for reasonable superlinear $f$), as well as specific examples with $\sum_{q=1}^{\infty} 1 / p_X(q) = \infty$ (roughly of order $q \log q$). Subsequently, Creutz \cite{ref5} introduced \emph{quasi-staircase} rank-one subshifts and achieved arbitrary superlinear upper bounds $\liminf_{q \to \infty} p_X(q) / f(q) = 0$ (and full-sequence control down to the superlinear threshold) among non-minimal strongly mixing subshifts; see also Creutz \cite{ref4} for weakly mixing rank-one word complexity and Creutz \cite{ref6} for the rank-one complexity cutoff of partial and light mixing. Every one of these constructions, however, inserts arbitrarily long monochromatic runs $1^{s_{n, j}}$ and therefore contains the fixed point $1^{\infty}$ in its orbit closure, destroying topological minimality. Indeed, a standard single-letter-spacer rank-one subshift is minimal if and only if its spacer lengths are uniformly bounded \cite{ref2,ref3,ref21}, in which case the system is partially rigid and can never be measure-theoretically strongly mixing \cite{ref13}.
+
+On the \textbf{minimal low-complexity side} (without measure-theoretic strong mixing), Morse and Hedlund \cite{ref28} showed that every aperiodic subshift satisfies $p_X(q) \ge q + 1$. Hahn and Katznelson \cite{ref22} built strictly ergodic subshifts of prescribed topological entropy without strong mixing. Petersen \cite{ref32} constructed an explicit strictly ergodic, topologically strongly mixing, zero-entropy subshift via block concatenations of lengths $h_n$ and $h_n + 1$, but Petersen's system has bounded block multiplicities and positive partial rigidity, hence is not measure-theoretically strongly mixing. Dekking and Keane \cite{ref14} proved that no subshift generated by a primitive substitution is measure-theoretically strongly mixing. Arbul\'{u} and Durand \cite{ref3} showed that minimal Ferenczi subshifts coincide with bounded-spacer rank-one models and are therefore never strongly mixing; Cyr and Kra \cite{ref12} constructed minimal near-linear subshifts realizing rich simplices of ergodic measures and prescribed slow entropy without strong mixing; and Gao and Ziegler \cite{ref21} and Gao and Li \cite{ref20} studied topological mixing and finite symbolic rank without producing minimal measure-theoretically strongly mixing examples. (In dimension $d = 2$, Mozes \cite{ref29} obtained minimal zero-entropy strongly mixing $\mathbb{Z}^2$-shifts of finite type from $\mathrm{SL}_2(\mathbb{R})$-like substitution tilings, a phenomenon specific to higher-dimensional actions.)
+
+On the \textbf{lower-bound side}, Ferenczi \cite{ref17} proved that every subshift carrying a non-atomic strongly mixing invariant probability measure satisfies $\limsup_{q \to \infty} p_X(q) / q = \infty$ (so linear word complexity precludes strong mixing), and Creutz \cite[Main Theorem B]{ref5} sharpened this to full divergence $\lim_{q \to \infty} p_X(q) / q = \infty$ by establishing partial rigidity for every subshift with $\liminf_{q \to \infty} p_X(q) / q < \infty$; see also Creutz and Pavlov \cite{ref7,ref8}, Danilenko \cite{ref13}, Donoso, Durand, Maass, and Petite \cite{ref15}, Donoso, Maass, and Radi\'{c} \cite{ref16}, and Radi\'{c} \cite{ref33} for discrete-spectrum and partial-rigidity obstructions in the linear and non-superlinear regimes.
+
+The central new mechanism of the present paper is the \emph{dual-block minimal elevated staircase} (Section 2), which resolves the incompatibility between unbounded arithmetic staircase elevations and topological minimality in one dimension. Instead of padding with a fixed letter $1$, we propagate at every stage $n$ a primary word $B_n$ of length $h_n$ and a companion word $B'_n$ of exact length $h_n + 1$, and form the $j$-th stage-$n$ spacer ($0 \le j < r_n$) as
+
+\begin{equation}\label{eq:2}
+S_{n, j} = B_{m_n}^{2 a_n - j}\,(B'_{m_n})^{a_n + j}, \qquad
+|S_{n, j}| = a_n (3 h_{m_n} + 1) + j = C_n + j,
+\end{equation}
+where $m_n \le n$ diverges slowly (canonically $m_n = \lfloor n / 2 \rfloor$) and $a_n \ge r_n$. Replacing $S_{n, 0}$ by $S_{n, 1}$ in the first slot of $B_{n+1}$ yields $B'_{n+1}$ of length $h_{n+1} + 1$ without changing the local two-factor grammar. Three structural benefits occur simultaneously:
+
+\begin{enumerate}
+\item Because $m_n \to \infty$, every $B_k$ is an infix of both $B_m$ and $B'_m$ for all $m > k$, so every spacer $S_{n, j}$ with $m_n > k$ is tiled with zero uncovered gaps by words of lengths $h_{m_n}$ and $h_{m_n} + 1$, each already containing $B_k$; this enforces uniform syndeticity and strict ergodicity even when $C_n$ grows super-exponentially relative to $h_{m_n}$.
+\item Because $|S_{n, j}| = C_n + j$ is an exact unit-step arithmetic progression of length $r_n$ and the perturbation $B'_{n+1}$ is confined to spacers of later stages $k$ with $m_k = n + 1$, the unique invariant measure of $X_P$ is the symbolic coding factor of a finite-measure rank-one elevated staircase whenever $\sum_{n=0}^{\infty} (C_n + r_n) / h_n < \infty$, and satisfies Adams's elevated-staircase strong mixing criterion whenever $r_n \to \infty$ and $r_n^2 / h_n \to 0$. Topological strong mixing and topological weak mixing then follow automatically in three lines from minimality (which forces $\mu(U) > 0$ on every open set meeting $X_P$) and measure-theoretic strong mixing.
+\item Because each spacer $S_{n, j}$ switches from $B_{m_n}$ to $B'_{m_n}$ only \emph{once} (rather than varying an unstructured word of length $C_n + j$), whenever $q \le Q_k = a_k h_{m_k}$ for all $k \ge n + 1$, no word of length $q$ can bridge across the interior periodic runs $B_{m_k}^{2 a_k - j}$ and $(B'_{m_k})^{a_k + j}$ of any stage $k \ge n + 1$. Every higher stage $k \ge n + 1$ contributes only boundary words depending solely on the index $m_k \le n$ (and independent of $j$), collapsing $\mathcal{L}_q(X_P)$ exactly to $\mathcal{L}_q(B_{2n+3})$ (for $m_k = \lfloor k / 2 \rfloor$) and collapsing $p_{X_P}(q)$ to $O(h_n + (r_n + n) q)$.
+\end{enumerate}
+We emphasize candidly two points of attribution and scope. First, the universal superlinear lower bound $p_X(q) / q \to \infty$ in Theorem 6 below is due mathematically to Ferenczi \cite{ref17} (for $\limsup$) and Creutz \cite[Main Theorem B]{ref5} (for the full limit); we do not claim it as a new theorem, but supply a short, completely self-contained direct proof via right-special return chains and the Fine--Wilf periodicity lemma \cite{ref19} so that both our exposition and our Lean 4 formalization establish the near-optimality of Theorems 3--5 from first principles without external dependencies. Second, while Theorem 3 reaches $p_{X_{*}}(q) = O(q (\log q) (\log \log \log q)^2)$ with $\sum_q 1 / p_{X_{*}}(q) = \infty$, Theorem 4 reaches $p_X(q) = o(f(q))$ for every eventually positive rate with $f(q) / q$ eventually nondecreasing and $\sum_n n! / f(n!) < \infty$ (strictly extending the $\sum_q 1 / f(q) < \infty$ class of Creutz, Pavlov, and Rodock \cite[Theorem 1.1]{ref9} to the minimal setting), and Theorem 5 reaches $p_X(q_k) = o(f(q_k))$ along an infinite subsequence for \emph{every} superlinear $f(q) / q \to \infty$, closing the remaining sub-logarithmic full-sequence gap between $\sum_n n! / f(n!) < \infty$ (for instance $f(q) = q \log \log q$) and arbitrary superlinear full-sequence growth $f(q) / q \to \infty$ (achieved non-minimally via quasi-staircases by Creutz \cite{ref5}) within the class of minimal measure-theoretically strongly mixing subshifts remains an intriguing open problem; see Section 8.2.
+
+\subsection{Statement of main results}
+
+A \emph{staircase schedule} is a triple $P = (m, r, a)$ of sequences $m, r, a : \mathbb{N} \to \mathbb{N}$. Define $(B_n, B'_n)$ recursively by $B_0 = 0$, $B'_0 = 01$, and for each $n \ge 0$, setting $S_{n, j} = B_{m_n}^{2 a_n - j} (B'_{m_n})^{a_n + j}$,
+
+\begin{equation}\label{eq:3}
+B_{n+1} = \Bigl(\prod_{j=0}^{r_n - 1} B_n S_{n, j}\Bigr) B_n, \qquad
+B'_{n+1} = B_n S_{n, 1} \Bigl(\prod_{j=1}^{r_n - 1} B_n S_{n, j}\Bigr) B_n.
+\end{equation}
+Write $h_n = |B_n|$, $C_n = a_n (3 h_{m_n} + 1)$, and $Q_n = a_n h_{m_n}$. The associated \emph{dual-block subshift} is
+
+\begin{equation}\label{eq:4}
+\begin{aligned}
+X_P = \bigl\{x \in \{0, 1\}^{\mathbb{Z}} :\; &\text{for all } j \in \mathbb{Z} \text{ and } q \in \mathbb{N}, \\
+&\text{there exists } n \in \mathbb{N} \text{ with } x_{[j, j+q)} \sqsubseteq B_n\bigr\},
+\end{aligned}
+\end{equation}
+where $w \sqsubseteq u$ denotes that $w$ is a contiguous infix of $u$. We call $P$ \emph{admissible} if for every $n \in \mathbb{N}$ we have $m_n \le n$, $r_n \ge 2$, and $a_n \ge r_n$, and as $n \to \infty$,
+
+\begin{equation}\label{eq:5}
+m_n \to \infty, \qquad r_n \to \infty, \qquad
+\sum_{n=0}^{\infty} \frac{C_n + r_n}{h_n} < \infty, \qquad
+\lim_{n \to \infty} \frac{r_n^2}{h_n} = 0.
+\end{equation}
+\begin{mainthm}[Strict Ergodicity and Strong Mixing of Dual-Block Elevated Staircases]
+For every admissible schedule $P$, the set $X_P \subseteq \{0, 1\}^{\mathbb{Z}}$ is an uncountable (hence infinite) binary subshift that is uniformly recurrent, topologically minimal, topologically strongly mixing, and topologically weakly mixing. Moreover, there exists a Borel probability measure $\mu_P$ on $\{0, 1\}^{\mathbb{Z}}$ such that $(X_P, \mu_P)$ is strictly ergodic (in particular $\mu_P$ is the unique $\sigma$-invariant Borel probability measure concentrated on $X_P$), measure-theoretically strongly mixing, measure-theoretically weakly mixing, totally ergodic, non-atomic ($\mu_P(\{x\}) = 0$ for every $x \in \{0, 1\}^{\mathbb{Z}}$), and strictly positive on every open set $U$ with $X_P \cap U \neq \emptyset$.
+\end{mainthm}
+
+\begin{mainthm}[Uniform Grammar Complexity Bound and Exact Finite-Stage Stabilization]
+Let $P = (m, r, a)$ satisfy $m_k \le k$, $r_k \ge 2$, and $a_k \ge r_k$ for all $k \in \mathbb{N}$, and let $n, Q \in \mathbb{N}$ satisfy $Q \le h_{n+1}$ and $Q \le Q_k$ for all $k \ge n + 1$.
+\begin{enumerate}
+\item (Word complexity bound) If $M \subseteq \mathbb{N}$ is any finite set such that $\{m_k : k \ge n + 1 \text{ and } m_k \le n\} \subseteq M$, then for every integer $1 \le q \le Q$,
+\begin{equation}\label{eq:6}
+p_{X_P}(q) \le h_n \mathbf{1}_{\{q \le h_n\}} + (2 h_{m_n} + 1) + (6 r_n + 4) q
++ \sum_{m \in M} (3 q + 2 h_m + 1).
+\end{equation}
+\item (Exact finite-stage language stabilization)\emph{ }If $m_k = \lfloor k / 2 \rfloor$ for all $k \in \mathbb{N}$, then for every finite word $w \in \{0, 1\}^{*}$ with $|w| \le Q$, one has $w \in \mathcal{L}(X_P)$ if and only if $w \sqsubseteq B_{2n+3}$.
+\end{enumerate}
+\end{mainthm}
+
+To construct a single explicit computable subshift without free parameters, define the binary bit length $\beta(k) = |\{i \in \{0, \dots, k - 1\} : 2^i \le k\}|$ (so $\beta(0) = 0$ and $\beta(k) = \lfloor \log_2 k \rfloor + 1$ for $k \ge 1$), the iterated-logarithmic integer weight
+
+\begin{equation}\label{eq:7}
+\varphi(k) = \beta(k + 4)\,\beta\bigl(\beta(k + 4) + 4\bigr)^2,
+\end{equation}
+and the canonical schedule $P_{*} = (m^{*}, r^{*}, a^{*})$ by $m^{*}_n = \lfloor n / 2 \rfloor$, $r^{*}_n = 32 (n + 3) \varphi(n + 1)$, $a^{*}_0 = r^{*}_0 = 2592$, and for every $n \ge 0$,
+
+\begin{equation}\label{eq:8}
+a^{*}_{n+1} = \max\left(r^{*}_{n+1},\;
+  \left\lfloor \frac{h^{*}_{n+1}}{2 (n + 3)\,\varphi(n + 1)\,(3 h^{*}_{\lfloor (n+1)/2 \rfloor} + 1)}
+  \right\rfloor\right),
+\end{equation}
+where $h^{*}_n = |B^{*}_n|$ obeys $h^{*}_{n+1} = (r^{*}_n + 1) h^{*}_n + r^{*}_n a^{*}_n (3 h^{*}_{\lfloor n/2 \rfloor} + 1) + r^{*}_n (r^{*}_n - 1) / 2$. Set $X_{*} = X_{P_{*}}$, and define $\mathrm{Dec}_{*} : \{0, 1\}^{*} \to \{0, 1\}$ by $\mathrm{Dec}_{*}(w) = 1$ if and only if $w \sqsubseteq B^{*}_{2 |w| + 7}$.
+
+\begin{mainthm}[Explicit Computable Canonical Subshift of Sub-Summable Near-Linear Complexity]
+The schedule $P_{*}$ is admissible, so $X_{*}$ is an uncountable binary subshift possessing all topological and measure-theoretic properties of Theorem 1 together with zero topological entropy, and in addition:
+\begin{enumerate}
+\item There exists an absolute constant $C > 0$ such that for every integer $q \ge 16$,
+\begin{equation}\label{eq:9}
+p_{X_{*}}(q) \le C\,q\,(\log q)\,(\log \log \log q)^2.
+\end{equation}
+\item The reciprocal word complexity diverges: $\sum_{q=0}^{\infty} 1 / p_{X_{*}}(q) = \infty$.
+\item For every $\varepsilon > 0$, as $q \to \infty$, one has $p_{X_{*}}(q) = o\bigl(q (\log q) (\log \log q)^{\varepsilon}\bigr)$, hence also $p_{X_{*}}(q) = o\bigl(q (\log q)^{1 + \varepsilon}\bigr)$ and $p_{X_{*}}(q) = o(q^{1 + \varepsilon})$.
+\item For every $w \in \{0, 1\}^{*}$, one has $w \in \mathcal{L}(X_{*})$ if and only if $\mathrm{Dec}_{*}(w) = 1$, and $\mathrm{Dec}_{*}$ is primitive recursive (and therefore Turing computable).
+\end{enumerate}
+\end{mainthm}
+
+Note that in (8) we evaluate the denominator directly through exact Euclidean division, and the recursive formula for $(h^{*}_n, a^{*}_n)$ uses only natural-number addition, multiplication, halving, and integer division. (Here and throughout, $\log$ denotes the natural logarithm on $\mathbb{R}$.)
+
+\begin{mainthm}[Near-Linear Full-Sequence Complexity Realization Envelope]
+Let $f : \mathbb{N} \to \mathbb{R}$ be eventually positive with $f(q) / q$ eventually nondecreasing.
+\begin{enumerate}
+\item (Factorial-summable criterion)\emph{ }If $\sum_{n=0}^{\infty} n! / f(n!) < \infty$, then there exists an admissible schedule $P$ such that $X_P$ satisfies all conclusions of Theorem 1, has zero topological entropy, and satisfies $\lim_{q \to \infty} p_{X_P}(q) / f(q) = 0$.
+\item (Reciprocal-summable corollary)\emph{ }In particular, if $\sum_{q=0}^{\infty} 1 / f(q) < \infty$, then the same conclusion holds.
+\end{enumerate}
+\end{mainthm}
+
+Note that (1) strictly encompasses (2): writing $f(q) = q g(q)$, the condition $\sum_{q=1}^{\infty} 1 / f(q) < \infty$ reads $\sum_{q=1}^{\infty} 1 / (q g(q)) < \infty$ (for example $g(q) = (\log q)^{1 + \varepsilon}$), whereas $\sum_{n=1}^{\infty} n! / f(n!) < \infty$ reads $\sum_{n=1}^{\infty} 1 / g(n!) < \infty$, which holds for $g(q) = (\log q) (\log \log q)^{\varepsilon}$ and even $g(q) = (\log q) (\log \log \log q)^{1 + \varepsilon}$, where $\sum_q 1 / f(q)$ diverges.
+
+\begin{mainthm}[Arbitrary Superlinear Subsequence Realization]
+For every function $f : \mathbb{N} \to \mathbb{R}$ satisfying $\lim_{q \to \infty} f(q) / q = \infty$ (without any monotonicity or summability hypothesis), there exist an admissible schedule $P$ and a strictly increasing sequence $(q_k)_{k \in \mathbb{N}}$ of natural numbers such that $X_P$ satisfies all conclusions of Theorem 1, has zero topological entropy, and satisfies $\lim_{k \to \infty} p_{X_P}(q_k) / f(q_k) = 0$.
+\end{mainthm}
+
+\begin{mainthm}[Companion Universal Superlinear Lower Bound; Ferenczi \cite{ref17}, Creutz \cite{ref5}]
+Let $X \subseteq \{0, 1\}^{\mathbb{Z}}$ be any binary subshift and $\mu$ any $\sigma$-invariant strongly mixing Borel probability measure with $\mu(X) = 1$ and $\mu(\{x\}) < 1$ for every $x \in \{0, 1\}^{\mathbb{Z}}$. Then $\lim_{q \to \infty} p_X(q) / q = \infty$. In particular, every minimal binary subshift $X$ with $|X| \ge 2$ that admits a $\sigma$-invariant strongly mixing Borel probability measure satisfies $\lim_{q \to \infty} p_X(q) / q = \infty$.
+\end{mainthm}
+
+Combining Theorems 1, 3, 4, 5, and 6 yields our four-part intrinsic resolution of Pavlov's question (formalized as \texttt{mathoverflow\_\allowbreak{}422596}).
+
+\subsection{Proof architecture and comparison with existing constructions}
+
+Table 1 compares the joint dynamical and combinatorial properties of the dual-block minimal elevated staircase against prior symbolic and ergodic-theoretic constructions. The remainder of the paper is organized as follows. Section 2 establishes the dual-block identities, minimality, and unique ergodicity of $X_P$. Section 3 constructs the finite-measure cutting-and-stacking tower $(I_P, T_P, \nu_P)$, proves Adams's elevated-staircase strong mixing theorem from first principles (including a self-contained Hilbert-space mean ergodic theorem), and transfers strong mixing across the bi-infinite coding factor to prove Theorem 1. Section 4 proves the grammar complexity bound and exact stage-$(2n+3)$ language stabilization (Theorem 2). Section 5 analyzes the explicit canonical subshift $X_{*}$ and its primitive recursive decision procedure (Theorem 3, with exact initial stage parameters in Table 2). Section 6 proves Theorems 4 and 5. Section 7 gives the self-contained companion proof of Theorem 6 and the combined master theorem. Section 8 summarizes the Lean 4 formalization (Table 3) and records the remaining sub-logarithmic open question.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of symbolic dynamical constructions over $\mathbb{Z}$ across explicitness, minimality, unique ergodicity, measure-theoretic and topological strong mixing, and word complexity $p_X(q)$.}
+\label{tab:comparison}
+\scriptsize
+\setlength{\tabcolsep}{2.1pt}
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+Construction & Explicit & Min. & U.~erg. & M.~mix. & T.~mix. & Complexity $p_X(q)$ \\
+\midrule
+Sturmian / odometer & Yes & Yes & Yes & No & No & $q + 1$ or bounded \\
+Primitive subst.~\cite{ref14} & Yes & Yes & Yes & No & Some & $\Theta(q)$ \\
+Petersen~\cite{ref32} & Yes & Yes & Yes & No & Yes & Zero entropy \\
+Min.\ Ferenczi~\cite{ref3} & Yes & Yes & Some & No & Some & Zero entropy \\
+Cyr--Kra~\cite{ref12} & Yes & Yes & No & No & No & Near-linear \\
+Jewett--Krieger~\cite{ref24,ref26,ref27} & No & Yes & Yes & Yes & Yes & $h_{\mathrm{top}} = 0$ only \\
+Elevated staircase~\cite{ref9} & Yes & No & Yes & Yes & No & $o(f)$, $\sum 1/f < \infty$ \\
+Quasi-staircase~\cite{ref5} & Yes & No & Yes & Yes & No & Arbitrary $\omega(q)$ \\
+Dual-block $X_{*}$ (Thm.~3) & Prim.\ rec. & Yes & Yes & Yes & Yes & $O(q \log q (\log_3 q)^2)$ \\
+Dual-block (Thm.~4) & Yes & Yes & Yes & Yes & Yes & $o(f)$, $\sum n!/f(n!) < \infty$ \\
+Dual-block (Thm.~5) & Yes & Yes & Yes & Yes & Yes & $o(f(q_k))$, $\forall\,\omega(q)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+(In Table 1, $\log_3 q = \log \log \log q$, and $\omega(q)$ denotes any rate with $f(q) / q \to \infty$.)
+
+\section{Dual-Block Combinatorics, Minimality, and Unique Ergodicity}
+
+Throughout this section let $P = (m, r, a)$ be a staircase schedule satisfying the basic structural inequalities $m_n \le n$, $r_n \ge 2$, and $a_n \ge r_n$ for every $n \in \mathbb{N}$.
+
+\subsection{Exact length recurrences and cross-containment}
+
+\begin{lemma}[Dual-block length identities]
+For every $n \in \mathbb{N}$ and every $0 \le j < r_n$:
+\begin{enumerate}
+\item $|B'_n| = h_n + 1$, where $h_n = |B_n|$ and $h_0 = 1$.
+\item $|S_{n, j}| = C_n + j$, where $C_n = a_n (3 h_{m_n} + 1)$.
+\item $h_{n+1} = (r_n + 1) h_n + r_n C_n + r_n (r_n - 1) / 2$.
+\item In particular $h_{n+1} \ge (r_n + 1) h_n \ge 3 h_n$, $h_{n+1} \ge r_n C_n$, and $n \mapsto h_n$ is strictly increasing with $h_n \ge 1$ and $h_n \ge n + 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We prove (1) by strong induction on $n$. For $n = 0$, $|B_0| = |0| = 1$ and $|B'_0| = |01| = 2 = h_0 + 1$. Assume $|B'_k| = h_k + 1$ for all $k \le n$. Since $m_n \le n$, we have $|B'_{m_n}| = h_{m_n} + 1$. For every $0 \le j \le 2 a_n$ (which covers all $0 \le j < r_n$ and $j = 1$ since $a_n \ge r_n \ge 2$),
+\begin{equation}\label{eq:10}
+\begin{aligned}
+|S_{n, j}| &= (2 a_n - j) h_{m_n} + (a_n + j)(h_{m_n} + 1) \\
+  &= 3 a_n h_{m_n} + a_n + j = a_n (3 h_{m_n} + 1) + j = C_n + j,
+\end{aligned}
+\end{equation}
+establishing (2). Summing $|B_n S_{n, j}| = h_n + C_n + j$ over $j = 0, \dots, r_n - 1$ and adding the terminal $|B_n| = h_n$ yields (3) via $\sum_{j=0}^{r_n - 1} j = r_n (r_n - 1) / 2$. Finally, $B'_{n+1}$ replaces only the first spacer $S_{n, 0}$ (length $C_n$) of $B_{n+1}$ by $S_{n, 1}$ (length $C_n + 1$), so $|B'_{n+1}| = h_{n+1} + 1$, closing the induction for (1). Part (4) is immediate from (3) and $r_n \ge 2$.
+
+\end{proof}
+
+\begin{lemma}[Universal cross-containment of primary and companion blocks]
+For every $k \le n$, the word $B_k$ is both a prefix and a suffix of $B_n$, and for every $k < n$, the word $B_k$ is both a prefix and a suffix of $B'_n$ (in particular $B_k \sqsubseteq B_n$ and $B_k \sqsubseteq B'_n$). Consequently, if $w \sqsubseteq B_k$, then $w \sqsubseteq B_n$ and $w \sqsubseteq B'_n$ for every $n \ge k + 1$. Moreover, whenever $m_t = k$, both $B_k$ and $B'_k$ are infixes of $B_n$ and of $B'_n$ for every $n \ge t + 1$.
+\end{lemma}
+
+\begin{proof}
+By (3) and $r_n \ge 2$, both $B_{n+1}$ and $B'_{n+1}$ begin with $B_n$ and end with $B_n$; induction on $n - k$ gives the prefix, suffix, and infix claims for $B_k$, and transitivity of the infix relation transfers them to every $w \sqsubseteq B_k$. If $m_t = k$, then $S_{t, 1}$ contains $B_k^{2 a_t - 1}$ and $(B'_k)^{a_t + 1}$ with $2 a_t - 1 \ge 3$ and $a_t + 1 \ge 3$, and $S_{t, 1}$ occurs in both $B_{t+1}$ and $B'_{t+1}$; the first part then propagates $B'_k$ to all $n \ge t + 2$ via $B'_k \sqsubseteq B_{t+1}$.
+\end{proof}
+
+\begin{lemma}[Subshift property and exact language of $X_P$]
+Under $m_n \le n$, $r_n \ge 2$, and $a_n \ge r_n$, the set $X_P$ is a binary subshift and
+\begin{equation}\label{eq:11}
+\mathcal{L}(X_P) = \{w \in \{0, 1\}^{*} : \exists n \in \mathbb{N},\; w \sqsubseteq B_n\}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For each $(j, q) \in \mathbb{Z} \times \mathbb{N}$, the condition $\exists n,\, x_{[j, j+q)} \sqsubseteq B_n$ depends only on the finite coordinate tuple $x_{[j, j+q)}$, so it defines a clopen set; thus $X_P$ is an intersection of closed sets, hence closed. Shift invariance is immediate because $(\sigma x)_{[j, j+q)} = x_{[j+1, j+1+q)}$ and $(\sigma^{-1} x)_{[j, j+q)} = x_{[j-1, j-1+q)}$. To show that every $w \sqsubseteq B_k$ extends to a point $x \in X_P$ (which proves both $X_P \neq \emptyset$ and the reverse inclusion of (11)), observe that for every $n \ge k + 1$ the block $B_n$ has the form $B_{n-1} S_{n-1, 0} \dots B_{n-1}$ with at least three copies of $B_{n-1}$ (as $r_{n-1} \ge 2$). Choosing the middle copy of $B_{n-1}$ recursively yields embeddings $w \sqsubseteq B_n$ at offset $c_n$ with both $c_n \to \infty$ and $h_n - c_n - |w| \to \infty$. Define $y^{(n)} \in \{0, 1\}^{\mathbb{Z}}$ by placing $B_n$ on $[-c_n, h_n - c_n)$ (so $y^{(n)}_{[0, |w|)} = w$) and $0$ outside. By compactness of $\{0, 1\}^{\mathbb{Z}}$, a subsequence (or finite-intersection property of the closed sets $F_n = \{x : x_{[-c_n, h_n - c_n)} = B_n\}$) produces a cluster point $x$ with $x_{[0, |w|)} = w$. For any $j \in \mathbb{Z}$ and $q \in \mathbb{N}$, once $n$ is large enough that $[-c_n, h_n - c_n) \supseteq [j, j + q)$, the point $x$ agrees with some $y^{(N)}$ ($N \ge n$) on $[j, j + q)$, giving $x_{[j, j+q)} \sqsubseteq B_N$. Hence $x \in X_P$ and $w \in \mathcal{L}(X_P)$. The forward inclusion of (11) holds by definition (4).
+\end{proof}
+
+\subsection{Uniform syndeticity and topological minimality}
+
+\begin{proposition}[Uniform recurrence and topological minimality]
+Assume $m_n \le n$, $r_n \ge 2$, $a_n \ge r_n$ for all $n$, and $m_n \to \infty$. Then $X_P$ is uniformly recurrent and topologically minimal.
+\end{proposition}
+
+\begin{proof}
+Let $w \in \mathcal{L}(X_P)$. By Lemma 2.3, $w \sqsubseteq B_{k_0}$ for some $k_0 \in \mathbb{N}$. Since $m_n \to \infty$, pick $N \ge k_0 + 1$ such that $m_n \ge k_0 + 1$ for every $n \ge N$. Define $D = \max\{h_m + 1 : k_0 + 1 \le m \le N\}$ (so in particular $h_N + 1 \le D$). We claim by strong induction on $s \ge N$ that both $B_s$ and $B'_s$ admit an exact concatenation factorization $U_1 U_2 \dots U_L$ in which every factor $U_i$ lies in the set $\mathcal{T} = \{B_m, B'_m : k_0 + 1 \le m \le N\}$. For $s = N$, the one-factor decompositions $B_N$ and $B'_N$ belong to $\mathcal{T}$. For $s \ge N$, every constituent of $B_{s+1}$ and $B'_{s+1}$ in (3) is either $B_s$ (tiled by the induction hypothesis) or a copy of $B_{m_s}$ or $B'_{m_s}$ inside some $S_{s, j}$. Since $m_s \ge k_0 + 1$, either $m_s \le N$ (so $B_{m_s}$ and $B'_{m_s}$ already lie in $\mathcal{T}$) or $N < m_s \le s$ (so $B_{m_s}$ and $B'_{m_s}$ are tiled by the strong induction hypothesis). This proves the claim.
+Every tile $U \in \mathcal{T}$ has $1 \le |U| \le D$ and contains $B_{k_0}$, hence $w$, as an infix (by Lemma 2.2, since $m \ge k_0 + 1 > k_0$). Set $G = 2 D > 0$. For any $x \in X_P$ and $j \in \mathbb{Z}$, consider $u = x_{[j, j + 2D)}$. By (4), $u \sqsubseteq B_s$ for some $s$, and by replacing $s$ with $\max(s, N)$ via Lemma 2.2 we may assume $s \ge N$. Let $B_s = U_1 \dots U_L$ be its $\mathcal{T}$-tiling, with partial lengths $0 = p_0 < p_1 < \dots < p_L = h_s$ satisfying $p_i - p_{i-1} \le D$, and let $u$ start at offset $\ell$ in $B_s$ ($\ell + 2 D \le h_s$). Choose the least $i$ with $\ell \le p_i$; then $p_i < \ell + D$ and $p_{i+1} \le p_i + D < \ell + 2 D$, so the entire tile $U_{i+1}$ lies inside $u$, yielding an occurrence of $w$ at $j + t$ with $0 \le t \le 2 D - |w| < G$. Thus $X_P$ is uniformly recurrent.
+
+For minimality, let $x \in X_P$ and let $U \subseteq \{0, 1\}^{\mathbb{Z}}$ be open with $y \in X_P \cap U$. By definition of the product topology, there exists $R \in \mathbb{N}$ such that $\{z : z_{[-R, R]} = y_{[-R, R]}\} \subseteq U$. The word $w = y_{[-R, R]}$ lies in $\mathcal{L}(X_P)$, so by uniform recurrence $w = x_{[k - R, k + R]}$ for some $k \in \mathbb{Z}$, giving $\sigma^k x \in U$.
+
+\end{proof}
+
+\subsection{Uniform empirical frequencies and unique ergodicity}
+
+For a finite word $w \in \{0, 1\}^{*}$ of length $q \ge 1$ and a word $u \in \{0, 1\}^{*}$ of length $|u| \ge 1$, define the empirical occurrence density of $w$ in $u$ by
+
+\begin{equation}\label{eq:12}
+\Phi_w(u) = \frac{1}{|u|}\,\bigl|\{0 \le i \le |u| - q : u_{[i, i+q)} = w\}\bigr|.
+\end{equation}
+When $u = u_1 u_2 \dots u_L$ is a concatenation of nonempty words, every occurrence of $w$ in $u$ either lies entirely inside a single factor $u_t$ or crosses the right boundary of some $u_t$ ($1 \le t \le L - 1$, contributing at most $q - 1$ boundary starts per factor), so
+
+\begin{equation}\label{eq:13}
+0 \le |u|\,\Phi_w(u) - \sum_{t=1}^{L} |u_t|\,\Phi_w(u_t) \le (L - 1)\,q.
+\end{equation}
+Write $\varepsilon_n = (C_n + r_n) / h_n$. Observe from Lemma 2.1(3) that the total spacer length in $B_{n+1}$ is $r_n C_n + r_n (r_n - 1) / 2 \le r_n (C_n + r_n)$, hence the fractional spacer mass in $B_{n+1}$ satisfies
+
+\begin{equation}\label{eq:14}
+\frac{h_{n+1} - (r_n + 1) h_n}{h_{n+1}}
+  \le \frac{r_n (C_n + r_n)}{(r_n + 1) h_n} \le \frac{C_n + r_n}{h_n} = \varepsilon_n.
+\end{equation}
+\begin{lemma}[Cauchy convergence of block densities and asymptotic agreement of $B_n$ and $B'_n$]
+Assume $P$ satisfies $m_n \le n$, $r_n \ge 2$, $a_n \ge r_n$, $m_n \to \infty$, and $\sum_{n=0}^{\infty} \varepsilon_n < \infty$. Then for every $w \in \{0, 1\}^{*}$ with $q = |w| \ge 1$:
+\begin{enumerate}
+\item For every $n \in \mathbb{N}$, $|\Phi_w(B_{n+1}) - \Phi_w(B_n)| \le \varepsilon_n + 2 q / h_n$, and hence $\alpha(w) = \lim_{n \to \infty} \Phi_w(B_n)$ exists in $[0, 1]$.
+\item $\lim_{n \to \infty} |\Phi_w(B'_n) - \Phi_w(B_n)| = 0$, so $\lim_{n \to \infty} \Phi_w(B'_n) = \alpha(w)$ as well.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In (3), $B_{n+1}$ decomposes into $2 r_n + 1$ factors: $r_n + 1$ copies of $B_n$ (each having $|B_n| \Phi_w(B_n)$ internal occurrences) and $r_n$ spacers $S_{n, j}$ (total length $\Delta_n = h_{n+1} - (r_n + 1) h_n$). By (13),
+\[
+(r_n + 1) h_n \Phi_w(B_n) \le h_{n+1} \Phi_w(B_{n+1})
+  \le (r_n + 1) h_n \Phi_w(B_n) + \Delta_n + 2 r_n q.
+\]
+Dividing by $h_{n+1}$ and noting that $|\Phi_w(B_n) (1 - (r_n + 1) h_n / h_{n+1})| \le \Delta_n / h_{n+1} \le \varepsilon_n$ (since $0 \le \Phi_w(B_n) \le 1$) and $2 r_n q / h_{n+1} \le 2 r_n q / ((r_n + 1) h_n) \le 2 q / h_n$ gives $|\Phi_w(B_{n+1}) - \Phi_w(B_n)| \le \varepsilon_n + 2 q / h_n$. Since $h_n \ge 3^n$ by Lemma 2.1(4) and $\sum_n \varepsilon_n < \infty$, the series $\sum_{n=0}^{\infty} (\varepsilon_n + 2 q / h_n)$ converges, so $(\Phi_w(B_n))$ is Cauchy and converges to some $\alpha(w) \in [0, 1]$.
+
+For (2), compare $B'_{n+1}$ and $B_{n+1}$: they share the exact same $r_n + 1$ copies of $B_n$ and the same spacers $S_{n, 1}, \dots, S_{n, r_n - 1}$, differing only in replacing $S_{n, 0}$ (length $C_n$) by $S_{n, 1}$ (length $C_n + 1$). Applying (13) to both yields
+
+\[
+\bigl|h'_{n+1} \Phi_w(B'_{n+1}) - h_{n+1} \Phi_w(B_{n+1})\bigr|
+  \le \bigl|\,|S_{n, 1}| \Phi_w(S_{n, 1}) - |S_{n, 0}| \Phi_w(S_{n, 0})\bigr| + 4 r_n q,
+\]
+where $h'_{n+1} = h_{n+1} + 1$. Since $S_{n, 0} = B_{m_n}^{2 a_n} (B'_{m_n})^{a_n}$ and $S_{n, 1} = B_{m_n}^{2 a_n - 1}\allowbreak (B'_{m_n})^{a_n + 1}$ differ by replacing one copy of $B_{m_n}$ with one copy of $B'_{m_n}$ (each of length $\le h_{m_n} + 1 \le C_n + 1$), the internal counts differ by at most $h_{m_n} + 1 + 6 a_n q$; even more directly, both $|S_{n, 0}|$ and $|S_{n, 1}|$ are at most $C_n + 1 \le C_n + r_n$, so dividing by $h_{n+1} \ge (r_n + 1) h_n$ gives
+
+\[
+\bigl|\Phi_w(B'_{n+1}) - \Phi_w(B_{n+1})\bigr|
+  \le \frac{2 (C_n + r_n) + 4 r_n q + 1}{h_{n+1}}
+  \le \frac{2 \varepsilon_n}{r_n + 1} + \frac{4 q + 1}{h_n} \to 0
+\]
+as $n \to \infty$, since $\varepsilon_n \to 0$ and $h_n \to \infty$.
+
+\end{proof}
+
+\begin{proposition}[Uniform Birkhoff averages and unique ergodicity]
+Under the hypotheses of Lemma 2.5, for every finite word $w \in \{0, 1\}^{*}$ the cylinder averages converge uniformly on $X_P$:
+\begin{equation}\label{eq:15}
+\lim_{N \to \infty} \sup_{x \in X_P}
+\left|\frac{1}{N} \sum_{t=0}^{N-1} \mathbf{1}_{[w]}(\sigma^t x) - \alpha(w)\right| = 0,
+\end{equation}
+where $[w] = \{z \in \{0, 1\}^{\mathbb{Z}} : z_{[0, |w|)} = w\}$ (with $\alpha(\epsilon) = 1$ for the empty word $\epsilon$). Consequently, any two $\sigma$-invariant Borel probability measures $\mu, \nu$ concentrated on $X_P$ coincide.
+\end{proposition}
+
+\begin{proof}
+For $w = \epsilon$, $[w] = \{0, 1\}^{\mathbb{Z}}$ and the average is identically $1$. Let $q = |w| \ge 1$ and $\delta > 0$. By Lemma 2.5 and $m_n \to \infty$, choose $n_0$ so large that $|\Phi_w(B_m) - \alpha(w)| < \delta / 4$, $|\Phi_w(B'_m) - \alpha(w)| < \delta / 4$, and $q / h_m < \delta / 4$ for every $m \ge n_0$, and then choose $N_0 \ge n_0$ such that $m_n \ge n_0$ for all $n \ge N_0$. Just as in the proof of Proposition 2.4, for every $s \ge N_0$ the block $B_s$ decomposes as a concatenation $U_1 \dots U_L$ of tiles from $\{B_m, B'_m : n_0 \le m \le N_0\}$, each having length in $[h_{n_0}, D]$ where $D = h_{N_0} + 1$. Take any $N \ge \lceil 8 (D + q) / \delta \rceil$ and any $x \in X_P$. The word $u = x_{[0, N + q - 1)}$ embeds into some $B_s$ with $s \ge N_0$. Combining the complete tiles $U_i$ contained in $u$ (whose lengths sum to at least $N - 2 D$), bounding boundary occurrences via (13) by $q$ per tile (at most $(q / h_{n_0}) N < (\delta / 4) N$ total), and bounding the two incomplete end pieces by $2 (D + q) \le (\delta / 4) N$, we obtain $\bigl|N^{-1} \sum_{t=0}^{N-1} \mathbf{1}_{[w]}(\sigma^t x) - \alpha(w)\bigr| < \delta$.
+Finally, let $\mu, \nu$ be $\sigma$-invariant Borel probability measures with $\mu(X_P) = \nu(X_P) = 1$. For every $w \in \{0, 1\}^{*}$ and $j \in \mathbb{Z}$, set $C_{j, w} = \sigma^{-j}([w])$. By $\sigma$-invariance, $\mu(C_{j, w}) = \mu([w]) = \int_{X_P} N^{-1} \sum_{t=0}^{N-1} \mathbf{1}_{[w]}(\sigma^t x)\,d\mu$, and letting $N \to \infty$ by (15) forces $\mu(C_{j, w}) = \alpha(w) = \nu(C_{j, w})$. The collection of shifted cylinders $\{C_{j, w} : j \in \mathbb{Z},\, w \in \{0, 1\}^{*}\}$ together with $\emptyset$ is a $\pi$-system (if two shifted cylinders overlap, their intersection is the shifted cylinder over their merged interval; if they disagree at a coordinate, their intersection is empty) that generates the product Borel $\sigma$-algebra of $\{0, 1\}^{\mathbb{Z}}$. By Dynkin's $\pi$-$\lambda$ uniqueness theorem for probability measures, $\mu = \nu$.
+
+\end{proof}
+
+To complete strict ergodicity we still need \emph{existence} of a $\sigma$-invariant Borel probability measure on $X_P$ that is simultaneously strongly mixing; our cutting-and-stacking tower in Section 3 constructs this measure directly as the pushforward of normalized Lebesgue measure.
+
+\section{Elevated-Staircase Tower, Strong Mixing, and Proof of Theorem 1}
+
+Fix an admissible schedule $P = (m, r, a)$ satisfying (5).
+
+\subsection{Half-open cutting-and-stacking realization and invariant probability measure}
+
+Define the stage-$n$ column widths $(w_n)_{n \in \mathbb{N}}$ by $w_0 = 1$ and $w_{n+1} = w_n / (r_n + 1)$, so $w_n = \prod_{k=0}^{n-1} (r_k + 1)^{-1} > 0$. Define the total stage-$n$ tower mass $M_n = h_n w_n$. By Lemma 2.1(3),
+
+\begin{equation}\label{eq:16}
+M_{n+1} = \frac{h_{n+1}}{r_n + 1}\,w_n
+  = M_n \left(1 + \frac{r_n C_n + r_n (r_n - 1) / 2}{(r_n + 1) h_n}\right),
+\end{equation}
+so $1 = M_0 \le M_1 \le M_2 \le \dots$ and $1 \le M_{n+1} / M_n \le 1 + \varepsilon_n \le \exp(\varepsilon_n)$. Because $\sum_{n=0}^{\infty} \varepsilon_n < \infty$, the sequence $(M_n)$ converges monotonically to a finite limit
+
+\begin{equation}\label{eq:17}
+M_P = \sup_{n \in \mathbb{N}} M_n \in \Bigl[1,\, \exp\Bigl(\sum_{n=0}^{\infty} \varepsilon_n\Bigr)\Bigr].
+\end{equation}
+We construct the stage-$n$ column levels $L_{n, i} \subseteq [0, M_n)$ ($0 \le i < h_n$) recursively as pairwise disjoint half-open intervals $[c_{n, i}, c_{n, i} + w_n)$ of width $w_n$ with $\bigsqcup_{i=0}^{h_n - 1} L_{n, i} = [0, M_n)$:
+
+\begin{itemize}
+\item At stage $0$, $L_{0, 0} = [0, 1)$ ($c_{0, 0} = 0$).
+\item Passing from stage $n$ to stage $n + 1$, subdivide each level $L_{n, i} = [c_{n, i}, c_{n, i} + w_n)$ into $r_n + 1$ equal subintervals $L_{n, i}^{(j)} = [c_{n, i} + j w_{n+1}, c_{n, i} + (j + 1) w_{n+1})$ ($0 \le j \le r_n$). Allocate the fresh spacer interval $[M_n, M_{n+1})$, of exact length $\bigl(\sum_{j=0}^{r_n - 1} (C_n + j)\bigr) w_{n+1}$, into consecutive half-open intervals $J_{n, j, s}$ of width $w_{n+1}$ ($0 \le j < r_n$, $0 \le s < C_n + j$). Stack these in the exact linear order of $B_{n+1}$ in (3): for $j = 0, \dots, r_n - 1$, first the subcolumn $L_{n, 0}^{(j)}, \dots, L_{n, h_n - 1}^{(j)}$ followed by the spacer block $J_{n, j, 0}, \dots, J_{n, j, C_n + j - 1}$, and finally the terminal subcolumn $L_{n, 0}^{(r_n)}, \dots, L_{n, h_n - 1}^{(r_n)}$.
+\end{itemize}
+This defines $c_{n+1, k}$ for $0 \le k < h_{n+1}$ so that the label of the $k$-th level is the $k$-th bit $(B_{n+1})_k$: specifically, $(B_n)_i = (B_{n+1})_{k}$ whenever $L_{n+1, k} = L_{n, i}^{(j)}$, and $(S_{n, j})_s = (B_{n+1})_k$ whenever $L_{n+1, k} = J_{n, j, s}$.
+
+Define the cutting-and-stacking map $T_P : \mathbb{R} \to \mathbb{R}$ as follows. Every $x \in [0, M_P)$ belongs to $[0, M_n)$ for all sufficiently large $n$. Moreover, if $x \in L_{n, i}$ with $i + 1 < h_n$, then $x \in L_{n, i}^{(j)} = L_{n+1, k}$ implies $L_{n+1, k+1} = L_{n, i+1}^{(j)}$ with $c_{n+1, k+1} - c_{n+1, k} = c_{n, i+1} - c_{n, i}$ and $k + 1 < h_{n+1}$; if $x \in L_{n, h_n - 1}$, then $x \in L_{n, h_n - 1}^{(j)}$ lies below a non-top level of stage $n + 1$ whenever $j < r_n$, while the sole unresolved top level $L_{n, h_n - 1}^{(r_n)} = L_{n+1, h_{n+1} - 1}$ has width $w_{n+1} \to 0$. Thus the set $\mathcal{N}^{+} = \bigcap_{n=0}^{\infty} L_{n, h_n - 1}$ (where we restrict to $x \in [0, M_P)$) has Lebesgue measure $0$ (in fact $|\mathcal{N}^{+}| \le 1$), and on $\Omega^{+} = [0, M_P) \setminus \mathcal{N}^{+}$ the translation $T_P(x) = x - c_{n, i} + c_{n, i+1}$ (for any $n$ with $x \in L_{n, i}$, $i + 1 < h_n$) is well defined and independent of $n$. Symmetrically, on $\Omega^{-} = [0, M_P) \setminus \mathcal{N}^{-}$ where $\mathcal{N}^{-} = \bigcap_{n=0}^{\infty} L_{n, 0}$ has Lebesgue measure $0$, the inverse map $T_P^{-1}(x) = x - c_{n, i} + c_{n, i-1}$ (for any $n$ with $x \in L_{n, i}$, $1 \le i < h_n$) is well defined; we set $T_P(x) = x$ and $T_P^{-1}(x) = x$ outside $\Omega^{+}$ and $\Omega^{-}$.
+
+Let $\nu_P = M_P^{-1} \lambda|_{[0, M_P)}$ be normalized Lebesgue measure on $[0, M_P)$, where $\lambda$ is one-dimensional Lebesgue measure on $\mathbb{R}$. Then $\nu_P$ is a Borel probability measure with $\nu_P(L_{n, i}) = w_n / M_P$ for every $0 \le i < h_n$ and $\nu_P([M_n, M_P)) = 1 - M_n / M_P \to 0$.
+
+\begin{lemma}[Measure preservation, level approximation, and ergodicity]\leavevmode
+\begin{enumerate}
+\item Both $T_P$ and $T_P^{-1}$ are Borel measurable, preserve $\nu_P$, and satisfy $T_P^{-1}(T_P(x)) = x$ for $\nu_P$-a.e.\ $x$ and also $T_P(T_P^{-1}(x)) = x$ for $\nu_P$-a.e.\ $x$. Moreover, for $0 \le i$ and $t \ge 0$ with $i + t < h_n$, $T_P^t$ maps $L_{n, i}$ onto $L_{n, i+t}$ by rigid translation.
+\item Say $E \subseteq \mathbb{R}$ is a stage-$n$ level union if $E = \bigsqcup_{i \in I} L_{n, i}$ for some $I \subseteq \{0, \dots, h_n - 1\}$. For every Borel set $A \subseteq \mathbb{R}$ and every $\delta > 0$, there exists $N$ such that for every $n \ge N$ there is a stage-$n$ level union $E_n$ with $\nu_P(A \triangle E_n) < \delta$.
+\item The systems $(\mathbb{R}, T_P, \nu_P)$ and $(\mathbb{R}, T_P^{-1}, \nu_P)$ are ergodic.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The domain $\Omega^{+} = \bigcup_{n=0}^{\infty} \bigcup_{i=0}^{h_n - 2} L_{n, i}$ is a countable union of half-open intervals, and on each $L_{n, i}$ ($i + 1 < h_n$) the map $T_P$ is an affine translation mapping $L_{n, i}$ bijectively onto $L_{n, i+1}$, preserving Lebesgue measure and inverting $T_P^{-1}$. Since the pieces $\{L_{n, i+1} : i + 1 < h_n\}$ are pairwise disjoint and $\nu_P(\mathbb{R} \setminus \Omega^{+}) = 0$, countable additivity yields $\nu_P(T_P^{-1}(E)) = \nu_P(E)$ for every Borel set $E$, and similarly for $T_P^{-1}$.
+(2) Since $A' = A \cap [0, M_P)$ agrees with $A$ modulo a $\nu_P$-null set, by outer regularity of Lebesgue measure there is an open set $U \supseteq A'$ with $\lambda(U \setminus A') < M_P \delta / 3$, hence a finite union $V = \bigcup_{s=1}^{K} (u_s, v_s) \subseteq U$ of open intervals with $\lambda(A' \triangle V) < 2 M_P \delta / 3$. Choose $N$ large enough that $M_P - M_N + 2 K w_N < M_P \delta / 3$. For any $n \ge N$, let $I = \{0 \le i < h_n : L_{n, i} \subseteq V\}$ and $E_n = \bigsqcup_{i \in I} L_{n, i}$. Every point of $(V \cap [0, M_n)) \setminus E_n$ belongs to a level $L_{n, i}$ straddling one of the $2 K$ endpoints $u_s, v_s$ (at most $2 K$ levels, total Lebesgue measure $\le 2 K w_n$), so $\lambda(A' \triangle E_n) \le \lambda(A' \triangle V) + (M_P - M_n) + 2 K w_n < M_P \delta$, giving $\nu_P(A \triangle E_n) < \delta$.
+
+(3) Let $A$ be Borel with $T_P^{-1}(A) = A$ and suppose $\nu_P(A) > 0$. Let $\eta \in (0, 1/2)$. By (2), pick $n$ and $I \subseteq \{0, \dots, h_n - 1\}$ such that $E_n = \bigsqcup_{i \in I} L_{n, i}$ satisfies $\nu_P(A \triangle E_n) < \eta\,\nu_P(E_n)$ (possible once $\delta$ is small relative to $\nu_P(A)$). Since $\sum_{i \in I} \nu_P(L_{n, i} \setminus A) \le \nu_P(E_n \setminus A) < \eta \sum_{i \in I} \nu_P(L_{n, i})$, some $i_0 \in I$ has $\nu_P(L_{n, i_0} \setminus A) < \eta\,\nu_P(L_{n, i_0})$. By $T_P$-invariance of $A$ and rigid translation $T_P^{i - i_0}(L_{n, i_0}) = L_{n, i}$ (and $T_P^{-(i_0 - i)}$ for $i < i_0$), every level $0 \le i < h_n$ satisfies $\nu_P(L_{n, i} \setminus A) = \nu_P(L_{n, i_0} \setminus A) < \eta w_n / M_P$. Summing over $i = 0, \dots, h_n - 1$ gives $\nu_P([0, M_P) \setminus A) \le \eta (M_n / M_P) + (1 - M_n / M_P) \le \eta + (1 - M_n / M_P)$. Letting $n \to \infty$ and $\eta \to 0$ yields $\nu_P(A^c) = 0$. The same holds for $T_P^{-1}$ since $T_P(A) = A$ modulo $\nu_P$-null sets.
+
+\end{proof}
+
+\subsection{Mean ergodic theorem and Adams elevated-staircase strong mixing}
+
+Let $S$ be a measure-preserving map of a probability space $(\Omega, \mu)$, and let $U_S : L^2(\mu) \to L^2(\mu)$, $U_S f = f \circ S$, denote its Koopman isometry ($\|U_S f\|_2 = \|f\|_2$). Write $A_N f = N^{-1} \sum_{k=0}^{N-1} U_S^k f$.
+
+\begin{lemma}[Von Neumann mean ergodic theorem and ergodic projection]
+For every $f \in L^2(\mu)$, the Ces\`{a}ro averages $A_N f$ converge in $L^2(\mu)$ to the orthogonal projection $P_S f$ onto $\mathcal{I}_S = \{g \in L^2(\mu) : U_S g = g\}$. If $S$ is ergodic, then $P_S f = \int f\,d\mu$ (constant), so $\|A_N f - \int f\,d\mu\|_2 \to 0$ and $\|A_N f - \int f\,d\mu\|_1 \to 0$.
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal{C} = \{h - U_S h : h \in L^2(\mu)\}$. For $g = h - U_S h \in \mathcal{C}$, telescoping gives $A_N g = N^{-1} (h - U_S^N h)$, so $\|A_N g\|_2 \le 2 N^{-1} \|h\|_2 \to 0$. Since $\|A_N\| \le 1$, we have $\|A_N g\|_2 \to 0$ for every $g \in \overline{\mathcal{C}}$, while $A_N g = g$ for every $g \in \mathcal{I}_S$. In the real Hilbert space $L^2(\mu)$, we have $(\overline{\mathcal{C}})^{\perp} = \mathcal{I}_S$: if $\langle w, h - U_S h \rangle = 0$ for all $h$, then setting $h = w$ yields $\langle w, U_S w \rangle = \|w\|_2^2$, so $\|w - U_S w\|_2^2 = \|w\|_2^2 - 2 \langle w, U_S w \rangle + \|U_S w\|_2^2 = 0$ and $w \in \mathcal{I}_S$; conversely, if $U_S w = w$, then isometry of $U_S$ yields $\langle w, U_S h \rangle = \langle U_S w, U_S h \rangle = \langle w, h \rangle$ for every $h \in L^2(\mu)$, so $\langle w, h - U_S h \rangle = 0$ and $w \in \mathcal{C}^{\perp}$. Orthogonal decomposition $L^2(\mu) = \mathcal{I}_S \oplus \overline{\mathcal{C}}$ then gives $A_N f \to P_S f$ in $L^2(\mu)$. When $S$ is ergodic, every $g \in \mathcal{I}_S$ satisfies $\{g > c\}$ being $S$-invariant modulo null sets for every $c \in \mathbb{R}$, so $\mu(\{g > c\}) \in \{0, 1\}$, forcing $g$ to be $\mu$-a.e. constant and equal to $\int g\,d\mu = \int f\,d\mu$; Cauchy--Schwarz yields the $L^1$ convergence.
+\end{proof}
+
+We now establish Adams's elevated-staircase strong mixing theorem \cite{ref1} (see also \cite{ref9,ref10}) on $(\mathbb{R}, T_P, \nu_P)$. Set $H_n = h_n + C_n$ (the \emph{elevated column step} at stage $n$) and $S = T_P^{-1}$. Say a sequence of lags $(t_n)_{n \in \mathbb{N}}$ is \emph{mixing} if $\nu_P(A \cap T_P^{-t_n} B) \to \nu_P(A)\,\nu_P(B)$ for all Borel $A, B \subseteq \mathbb{R}$, and \emph{rank-one uniformly mixing} if
+
+\begin{equation}\label{eq:18}
+\lim_{n \to \infty} \sum_{a=0}^{h_n - 1}
+  \bigl|\nu_P(L_{n, a} \cap T_P^{-t_n} B) - \nu_P(L_{n, a})\,\nu_P(B)\bigr| = 0
+\end{equation}
+for every Borel set $B \subseteq \mathbb{R}$. By Lemma 3.1(2) and the triangle inequality, every rank-one uniformly mixing sequence is mixing, because any stage-$N$ level union $E$ splits for $n \ge N$ as a disjoint union of stage-$n$ levels $L_{n, a}$.
+
+In stage $n + 1$, each sublevel $L_{n, a}^{(j)}$ ($0 \le j < r_n$, $0 \le a < h_n$) is separated from $L_{n, a}^{(j+1)}$ by $(h_n - 1 - a) + (C_n + j) + a = H_n + j$ steps. Iterating $k \ge 1$ times and setting $\tau(k) = k(k - 1) / 2$, whenever $j + k \le r_n$ and $0 \le a < h_n$ we have $T_P^{k H_n + j k + \tau(k)}(L_{n, a}^{(j)}) = L_{n, a}^{(j+k)}$; hence whenever $j k + \tau(k) \le a < h_n$,
+
+\begin{equation}\label{eq:19}
+T_P^{k H_n}\bigl(L_{n, a}^{(j)}\bigr) = L_{n, a - j k - \tau(k)}^{(j+k)}.
+\end{equation}
+\begin{lemma}[Partial staircase correlation bound, fixed multiples of $H_n$, and total ergodicity]\leavevmode
+\begin{enumerate}
+\item (Partial staircase bound)\emph{ }Let $B$ be a stage-$N$ level union, let $n \ge N$, and let integers $k, R \in \mathbb{N}$ satisfy $R + k \le r_n + 1$. Then
+\begin{equation}\label{eq:20}
+\begin{aligned}
+&\sum_{a=0}^{h_n - 1} \left|\sum_{j=0}^{R-1}
+\bigl(\nu_P(L_{n, a}^{(j)} \cap T_P^{-k H_n} B) - \nu_P(L_{n, a}^{(j)})\,\nu_P(B)\bigr)\right| \\
+&\qquad \le \frac{k r_n + \tau(k)}{h_n}
++ \frac{1}{r_n + 1} \int \left|\sum_{j=0}^{R-1}
+\bigl(\mathbf{1}_B \circ S^{j k} - \nu_P(B)\bigr)\right| d\nu_P.
+\end{aligned}
+\end{equation}
+\item (Fixed multiples and sandwiching)\emph{ }For every integer $k \ge 1$, the map $T_P^k$ is ergodic and $(k H_n)_{n \in \mathbb{N}}$ is rank-one uniformly mixing. Moreover, for every $n, k, z \in \mathbb{N}$ with $z < H_n$ and every Borel set $B$, setting $D_n(t, B) = \sum_{a=0}^{h_n - 1} |\nu_P(L_{n, a} \cap T_P^{-t} B) - \nu_P(L_{n, a})\,\nu_P(B)|$,
+\begin{equation}\label{eq:21}
+D_n(k H_n + z, B) \le D_n(k H_n, B) + D_n\bigl((k + 1) H_n, B\bigr) + \frac{C_n}{h_n}.
+\end{equation}
+Consequently, for every fixed $K \ge 1$, any sequence $(t_n)$ eventually satisfying $H_n \le t_n < (K + 1) H_n$ is mixing, and $(h_n)$ itself is rank-one uniformly mixing.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Set $s_0 = k r_n + \tau(k)$. For $0 \le a < \min(s_0, h_n)$, each sublevel summand is bounded by $\nu_P(L_{n, a}^{(j)}) = (r_n + 1)^{-1} \nu_P(L_{n, a})$, so summing over $j < R \le r_n + 1$ and $a < \min(s_0, h_n)$ contributes at most $s_0 w_n / M_P \le s_0 / h_n$. For $s_0 \le a < h_n$ and $0 \le j < R$, we have $j k + \tau(k) \le s_0 \le a$ and $j + k \le r_n$, so (19) gives $\nu_P(L_{n, a}^{(j)} \cap T_P^{-k H_n} B) = \nu_P(L_{n, a - j k - \tau(k)}^{(j+k)} \cap B)$. Because $B$ is a stage-$N$ (hence stage-$n$) level union, for each level $L_{n, b}$ either $L_{n, b} \subseteq B$ or $L_{n, b} \cap B = \emptyset$, so $\nu_P(L_{n, b}^{(j+k)} \cap B) = (r_n + 1)^{-1} \nu_P(L_{n, b} \cap B) = (r_n + 1)^{-1} \int_{L_{n, a}} (\mathbf{1}_B \circ S^{j k + \tau(k)})\,d\nu_P$ for $b = a - j k - \tau(k)$. Summing over $j < R$ and $s_0 \le a < h_n$, moving the absolute value inside $\int_{L_{n, a}}$, extending $\bigsqcup_{a = s_0}^{h_n - 1} L_{n, a}$ to $\mathbb{R}$, and applying $\nu_P$-preservation of $S^{\tau(k)}$ yields (20).
+(2) First observe that whenever $T_P^k$ is ergodic ($k \ge 1$), so is $S^k$ (as $T_P^k$ and $S^k$ are $\nu_P$-a.e. inverses). Applying (20) with $R = r_n + 1 - k$ to a stage-$N$ level union $B_0$ approximating $B$, bounding the remaining $k$ subcolumns $R \le j \le r_n$ by $k / (r_n + 1)$, replacing $(r_n + 1)^{-1} \sum_{j=0}^{R-1}$ by $R^{-1} \sum_{j=0}^{R-1}$, and noting that $(k r_n + \tau(k)) / h_n \to 0$ (since $r_n^2 / h_n \to 0$), $k / (r_n + 1) \to 0$, and $\|R^{-1} \sum_{j=0}^{R-1} (\mathbf{1}_{B_0} \circ S^{j k} - \nu_P(B_0))\|_1 \to 0$ by Lemma 3.2 (as $R \to \infty$), we obtain $D_n(k H_n, B) \to 0$. In particular, for $k = 1$, Lemma 3.1(3) implies that $(H_n)$ is rank-one uniformly mixing, hence mixing. Now let $k \ge 1$ be arbitrary and let $E$ be Borel with $T_P^{-k} E = E$. By pigeonhole, some residue $r \in \{0, \dots, k - 1\}$ occurs as $H_n \bmod k$ along a strictly increasing sequence $(n_i)$. Writing $H_{n_i} = k q_i + r$, $T_P^{-k} E = E$ gives $T_P^{-H_{n_i}} E = T_P^{-r} E$, so mixing along $(H_n)$ yields $\nu_P(T_P^{-r} E) = \nu_P(T_P^{-r} E \cap T_P^{-H_{n_i}} E) \to \nu_P(T_P^{-r} E)\,\nu_P(E) = \nu_P(E)^2$; since $\nu_P(T_P^{-r} E) = \nu_P(E)$, we get $\nu_P(E) \in \{0, 1\}$. Thus $T_P^k$ is ergodic and $(k H_n)$ is rank-one uniformly mixing for every $k \ge 1$.
+
+For (21), partition $\{0, \dots, h_n - 1\}$ into three ranges: (i) $a + z < h_n$, where $T_P^z(L_{n, a}) = L_{n, a+z}$ gives $|\nu_P(L_{n, a} \cap T_P^{-(k H_n + z)} B) - \nu_P(L_{n, a})\,\nu_P(B)| = |\nu_P(L_{n, a+z} \cap T_P^{-k H_n} B) - \nu_P(L_{n, a+z})\,\nu_P(B)|$, summing to at most $D_n(k H_n, B)$; (ii) $a \ge H_n - z$ (so $b = a - (H_n - z) \in [0, h_n)$ satisfies $b + H_n - z = a$), where $T_P^{H_n - z}(L_{n, b}) = L_{n, a}$ identifies the $a$-th term with the $b$-th term of $D_n((k + 1) H_n, B)$, summing to at most $D_n((k + 1) H_n, B)$; and (iii) the middle indices $h_n - z \le a < \min(h_n, H_n - z)$, of which there are at most $H_n - h_n = C_n$, contributing at most $C_n w_n / M_P \le C_n / h_n$. Since $C_n / h_n \le \varepsilon_n \to 0$, for any fixed $K \ge 1$ and $H_n \le t_n < (K + 1) H_n$, dividing $t_n = k_n H_n + z_n$ ($1 \le k_n \le K$, $0 \le z_n < H_n$) gives $D_n(t_n, B) \le \max_{1 \le k \le K} \bigl(D_n(k H_n, B) + D_n((k + 1) H_n, B)\bigr) + C_n / h_n \to 0$. Similarly, since $h_n + C_n = H_n$, for every $a \ge C_n$ we have $T_P^{h_n}(L_{n, a}) = T_P^{H_n}(L_{n, a - C_n})$, yielding $D_n(h_n, B) \le D_n(H_n, B) + C_n / h_n \to 0$.
+
+\end{proof}
+
+To upgrade Lemma 3.3 from fixed $k$ to growing multipliers $k_n \to \infty$ with $k_n \le r_n + 2$, we combine Adams's arithmetic-progression block lemma with the already-proved bounded-multiple mixing of Lemma 3.3(2), avoiding any circular induction across stages.
+
+\begin{lemma}[Adams block lemma \cite{ref1} and variable-step Ces\`{a}ro vanishing]\leavevmode
+\begin{enumerate}
+\item (Adams block lemma)\emph{ }Let $S_0$ be a measure-preserving map of a probability space $(\Omega, \mu)$, let $\varphi \in L^1(\mu)$ satisfy the bound $|\varphi(x)| \le 1$ everywhere, and let $R, L, p \ge 1$ be integers. Then
+\begin{equation}\label{eq:22}
+\int \left|\frac{1}{R} \sum_{r=0}^{R-1} \varphi(S_0^r x)\right| d\mu(x)
+\le \int \left|\frac{1}{L} \sum_{\ell=0}^{L-1} \varphi(S_0^{\ell p} x)\right| d\mu(x)
++ \frac{2 p L}{R}.
+\end{equation}
+\item (Ces\`{a}ro vanishing along growing steps)\emph{ }Let $(k_n)$ and $(R_n)$ be sequences in $\mathbb{N}$ with $k_n \to \infty$, $R_n \ge 1$ eventually, and $k_n \le C R_n$ eventually for some constant $C > 0$. Then for every Borel set $B \subseteq \mathbb{R}$,
+\begin{equation}\label{eq:23}
+\lim_{n \to \infty} \int \left|\frac{1}{R_n} \sum_{j=0}^{R_n - 1}
+\bigl(\mathbf{1}_B(S^{j k_n} x) - \nu_P(B)\bigr)\right| d\nu_P(x) = 0.
+\end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Write $R = q (p L) + s$ with $0 \le s < p L$. Partition $\{0, \dots, q p L - 1\}$ into $q p$ disjoint arithmetic progressions $\{b p L + u + \ell p : 0 \le \ell < L\}$ ($0 \le b < q$, $0 \le u < p$), each of cardinality $L$ and common difference $p$. By $\mu$-preservation of $S_0^{b p L + u}$, each progression has $L^1$ sum equal to $L \int |L^{-1} \sum_{\ell=0}^{L-1} \varphi \circ S_0^{\ell p}|\,d\mu$. Since $q p L \le R$ and the $s < p L$ remainder terms have $|\varphi \circ S_0^r| \le 1$, the triangle inequality yields (22) (in fact with $p L / R \le 2 p L / R$).
+(2) First note that if $(s_n)$ is any sequence in $\mathbb{N}$ such that $(\ell s_n)$ is mixing for every fixed $\ell \ge 1$, then for $\varphi = \mathbf{1}_B - \nu_P(B)$ and any $\delta > 0$, choosing $L \ge \lceil 2 / \delta^2 \rceil + 1$ and expanding the $L^2(\nu_P)$ square gives
+
+\begin{equation}\label{eq:24}
+\left\|\frac{1}{L} \sum_{\ell=0}^{L-1} \varphi \circ S^{\ell s_n}\right\|_1^2
+\begin{aligned}
+  &\le \left\|\frac{1}{L} \sum_{\ell=0}^{L-1} \varphi \circ S^{\ell s_n}\right\|_2^2 \\
+  &\le \frac{1}{L} + \frac{2}{L^2} \sum_{0 \le u < v < L}
+    \bigl|\nu_P(B \cap T_P^{-(v - u) s_n} B) - \nu_P(B)^2\bigr|,
+\end{aligned}
+\end{equation}
+where every off-diagonal term with $1 \le v - u < L$ vanishes as $n \to \infty$, making the $L^1$ norm strictly less than $\delta$ for all sufficiently large $n$.
+
+Now, for each large $n$ (with $k_n \ge 1$), let $\sigma(n) \in \mathbb{N}$ be the unique stage with $h_{\sigma(n)} \le k_n < h_{\sigma(n) + 1}$; then $\sigma(n) \to \infty$. Define the integer multiplier $p_n = \lceil H_{\sigma(n) + 1} / k_n \rceil \ge 1$ and set $s_n = p_n k_n$. Since $k_n < h_{\sigma(n) + 1} \le H_{\sigma(n) + 1}$, we have $H_{\sigma(n) + 1} \le s_n < 2 H_{\sigma(n) + 1}$, so for every fixed $\ell \ge 1$,
+
+\[
+H_{\sigma(n) + 1} \le \ell s_n < (2 \ell + 1)\,H_{\sigma(n) + 1}.
+\]
+By Lemma 3.3(2) (applied with fixed $K = 2 \ell$, extracting a subsequence with strictly increasing $\sigma(n_i) + 1$ against any putative failure of convergence), $(\ell s_n)$ is mixing for every fixed $\ell \ge 1$. At the same time, by admissibility (5), for all sufficiently large $m$ we have $C_m \le h_m / 2$, $C_{m+1} \le h_{m+1} / 2$, and $r_m^2 \le h_m / 2$, whence $h_{m+1} \le 2 (r_m + 1) h_m$ and $H_{m+1} \le 4 (r_m + 1) h_m$. Using $s_n \le 2 H_{\sigma(n) + 1}$, $k_n \le C R_n$, and $k_n \ge h_{\sigma(n)}$, we obtain for all large $n$
+
+\begin{equation}\label{eq:25}
+0 \le \frac{p_n}{R_n} = \frac{s_n}{R_n k_n}
+  \le \frac{8 (r_{\sigma(n)} + 1)\,h_{\sigma(n)}}{C^{-1} k_n^2}
+  \le 8 C\,\frac{r_{\sigma(n)} + 1}{h_{\sigma(n)}} \longrightarrow 0,
+\end{equation}
+since $r_m / h_m \le r_m^2 / h_m \to 0$ and $\sigma(n) \to \infty$. Given $\varepsilon > 0$, apply (24) with $\delta = \varepsilon / 2$ to pick $L \ge 1$ and $N_1$, then apply (1) to $S_0 = S^{k_n}$, $R = R_n$, $L$, and $p = p_n$: since $2 p_n L / R_n < \varepsilon / 2$ for all large $n$ by (25), the integral in (23) is strictly less than $\varepsilon$ for all large $n$.
+
+\end{proof}
+
+\begin{lemma}[Rank-one uniform mixing for growing multipliers $k_n H_n$]
+For every sequence $(k_n)_{n \in \mathbb{N}}$ satisfying $k_n \to \infty$ and $k_n \le r_n + 2$ eventually, the sequence $(k_n H_n)$ is rank-one uniformly mixing.
+\end{lemma}
+
+\begin{proof}
+By Lemma 3.1(2) it suffices to show $D_n(k_n H_n, B) \to 0$ for a stage-$N$ level union $B$. Fix $\varepsilon > 0$ and $\eta = \varepsilon / 8$. For each $n \ge N$, split the $r_n + 1$ sublevels $L_{n, a}^{(j)}$ ($0 \le j \le r_n$) of each $L_{n, a}$ into the non-wrapping prefix $0 \le j < R_n$, where $R_n = \max(0, r_n + 1 - k_n)$, the two boundary subcolumns $j \in \{r_n - 1, r_n\}$ (contributing total mass at most $2 / (r_n + 1) \to 0$), and the wrapping suffix $R_n \le j \le r_n - 2$.
+For the non-wrapping prefix, consider any subsequence of $n$: if $R_n < \eta (r_n + 1)$, the entire prefix has total measure at most $R_n / (r_n + 1) < \eta = \varepsilon / 8$; if $R_n \ge \eta (r_n + 1)$ infinitely often, then along that subsequence $R_n \ge 1$ and $k_n \le r_n + 2 \le (2 / \eta) R_n$, so Lemma 3.3(1) and Lemma 3.4(2) (together with $(k_n r_n + \tau(k_n)) / h_n = O(r_n^2 / h_n) \to 0$) drive the non-wrapping sum to $0$.
+
+For the wrapping suffix, each $L_{n, a}^{(j)}$ with $R_n \le j \le r_n - 2$ is a single level $L_{n+1, b(j, a)}$ of stage $n + 1$, and its distance from the top of stage $n + 1$ is $h_{n+1} - b(j, a) = (r_n - j) H_n + (h_n - a) + O(r_n^2)$. Since $j \ge r_n + 1 - k_n$, we have $r_n - j \le k_n - 1$, so for all indexes outside an $O\bigl((C_n + r_n^2) / h_n\bigr) = o(1)$ boundary set, $b(j, a) + k_n H_n$ exceeds $h_{n+1}$ by less than $h_{n+1}$, meaning that inside every subcolumn $0 \le u < r_{n+1}$ of stage $n + 2$ the iterate $T_P^{k_n H_n}$ carries $L_{n+1, b(j, a)}^{(u)}$ across \emph{one} stage-$(n+1)$ spacer $J_{n+1, u}$ into $L_{n+1, b'(j, a) - u}^{(u+1)}$ (with $b'(j, a) = b(j, a) + k_n H_n - H_{n+1}$ once $b'(j, a) \ge r_{n+1}$, excluding only an $O\bigl((C_{n+1} + r_{n+1}) / h_{n+1}\bigr) = o(1)$ fraction of levels). Just as in Lemma 3.3(1) at stage $n + 1$ with step $k = 1$ and full average $R = r_{n+1}$, the wrapping contribution is bounded by $o(1) + \bigl\|r_{n+1}^{-1} \sum_{u=0}^{r_{n+1} - 1} (\mathbf{1}_B \circ S^u - \nu_P(B))\bigr\|_1$, which tends to $0$ by Lemma 3.1(3) and Lemma 3.2 (as $r_{n+1} \to \infty$). Combining both pieces gives $\limsup_{n \to \infty} D_n(k_n H_n, B) \le \varepsilon / 8 < \varepsilon$; as $\varepsilon > 0$ was arbitrary, $D_n(k_n H_n, B) \to 0$.
+
+\end{proof}
+
+\begin{proposition}[Adams strong mixing of the elevated-staircase tower]
+For every admissible schedule $P$ and all Borel sets $A, B \subseteq \mathbb{R}$,
+\begin{equation}\label{eq:26}
+\lim_{t \to \infty} \nu_P(A \cap T_P^{-t} B) = \nu_P(A)\,\nu_P(B).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+First let $(t_n)$ be any sequence eventually satisfying $h_n \le t_n < h_{n+1}$. To prove $\nu_P(A \cap T_P^{-t_n} B) \to \nu_P(A)\,\nu_P(B)$, it suffices to show that every subsequence of $(n)$ admits a further subsequence along which convergence holds. Passing to a subsequence, either (i) $h_n \le t_n < H_n$ for all $i$, in which case $z_n = H_n - t_n \le C_n$ gives $T_P^{t_n}(L_{n, a}) = T_P^{H_n}(L_{n, a - z_n})$ for $a \ge z_n$ and hence $D_n(t_n, B) \le D_n(H_n, B) + C_n / h_n \to 0$ by Lemma 3.3(2); or (ii) $H_n \le t_n < h_{n+1}$, in which case writing $t_n = k_n H_n + z_n$ with $0 \le z_n < H_n$ gives $1 \le k_n \le r_n + 1$ (since $h_{n+1} < (r_n + 2) H_n$ once $r_n^2 < h_n$). Passing to a further subsequence, either $(k_n)$ is bounded by some fixed $K \ge 1$---where Lemma 3.3(2) applies directly---or $k_n \to \infty$ (hence also $k_n + 1 \to \infty$ with $k_n + 1 \le r_n + 2$), where (21) and Lemma 3.5 give $D_n(t_n, B) \le D_n(k_n H_n, B) + D_n((k_n + 1) H_n, B) + C_n / h_n \to 0$. Thus every $(t_n)$ with $h_n \le t_n < h_{n+1}$ is mixing.
+Finally, if (26) failed for some Borel $A, B$, there would exist $\delta > 0$ and a sequence $s_i \to \infty$ with $|\nu_P(A \cap T_P^{-s_i} B) - \nu_P(A)\,\nu_P(B)| \ge \delta$. Passing to a subsequence so that the unique stages $n_i$ with $h_{n_i} \le s_i < h_{n_i + 1}$ are strictly increasing, define $t_n = s_i$ when $n = n_i$ and $t_n = h_n$ otherwise; then $h_n \le t_n < h_{n+1}$ for all $n$, so $(t_n)$ is mixing, contradicting the lower bound $\delta$ along $t_{n_i} = s_i$.
+
+\end{proof}
+
+\subsection{Bi-infinite symbolic coding and completion of Theorem 1}
+
+Define the level-zero label map $\ell_P : \mathbb{R} \to \{0, 1\}$ as follows: for $x \in [0, M_P)$, choose any $n$ with $x \in [0, M_n)$, let $0 \le i < h_n$ be the unique index with $x \in L_{n, i}$, and set $\ell_P(x) = (B_n)_i$ (for $x \notin [0, M_P)$, set $\ell_P(x) = 0$). By compatibility of the stage-$(n+1)$ stacking order with (3), $(B_{n+1})_k = (B_n)_i$ whenever $L_{n+1, k} = L_{n, i}^{(j)}$, so $\ell_P(x)$ is independent of $n$ and Borel measurable. Define the full invariant good set
+
+\begin{equation}\label{eq:27}
+\Omega_P = \bigcap_{k \in \mathbb{Z}} \bigl\{x \in [0, M_P) :
+  x^{(k)} \in \Omega^{+} \cap \Omega^{-}\bigr\},
+\end{equation}
+where $x^{(0)} = x$, $x^{(t)} = T_P^t(x)$ for $t \ge 0$, and $x^{(-t)} = (T_P^{-1})^t(x)$ for $t \ge 1$. Since $\nu_P(\Omega^{+} \cap \Omega^{-}) = 1$ and $T_P, T_P^{-1}$ preserve $\nu_P$, we have $\nu_P(\Omega_P) = 1$, $T_P(\Omega_P) \subseteq \Omega_P$, and $T_P^{-1}(T_P(x)) = T_P(T_P^{-1}(x)) = x$ for all $x \in \Omega_P$. Pick a reference point $z_0 \in X_P$ (Lemma 2.3), and define the coding map $\pi_P : \mathbb{R} \to \{0, 1\}^{\mathbb{Z}}$ by $(\pi_P(x))_k = \ell_P(x^{(k)})$ for $x \in \Omega_P$ and $\pi_P(x) = z_0$ for $x \notin \Omega_P$.
+
+\begin{lemma}[Symbolic coding factor onto $(X_P, \sigma, \mu_P)$]
+The map $\pi_P$ is Borel measurable, satisfies $\pi_P(x) \in X_P$ and $\pi_P(T_P(x)) = \sigma(\pi_P(x))$ for every $x \in \Omega_P$, and the pushforward measure $\mu_P = (\pi_P)_{*} \nu_P$ is a $\sigma$-invariant, strongly mixing Borel probability measure on $\{0, 1\}^{\mathbb{Z}}$ with $\mu_P(X_P) = 1$.
+\end{lemma}
+
+\begin{proof}
+Coordinatewise measurability gives Borel measurability of $\pi_P$. On $\Omega_P$, $(T_P(x))^{(k)} = x^{(k+1)}$ for all $k \in \mathbb{Z}$, so $\pi_P(T_P(x)) = \sigma(\pi_P(x))$. To see that $\pi_P(x) \in X_P$ for $x \in \Omega_P$, let $j \in \mathbb{Z}$ and $q \in \mathbb{N}$ ($q \ge 1$), and set $y = x^{(j)} \in \Omega_P$. Since $y \notin \mathcal{N}^{+}$, there exists $n$ with $y \in L_{n, i}$ and $i + 1 < h_n$. For any $s \ge n$, if $y \in L_{s, i_s}$ with $i_s + 1 < h_s$, then in stage $s + 1$ the point $y \in L_{s, i_s}^{(u)}$ lies at index $i_{s+1}$ with $h_{s+1} - i_{s+1} \ge C_s$ whenever $u < r_s$, while even when $u = r_s$ the suffix slack $h_s - 1 - i_s \ge 1$ never decreases; since $y \notin \mathcal{N}^{+}$, repeated occurrences of $u < r_s$ (indeed, if $u = r_s$ for all $s \ge s_1$, then $T_P^{h_{s_1} - 1 - i_{s_1}}(y) \in \mathcal{N}^{+}$, contradicting $y \in \Omega_P$) raise $h_s - i_s$ strictly on each such step, so $i_s + q \le h_s$ for some $s$. Then $y^{(t)} = T_P^t(y) \in L_{s, i_s + t}$ has $\ell_P(y^{(t)}) = (B_s)_{i_s + t}$ for $0 \le t < q$, proving $(\pi_P(x))_{[j, j+q)} = (B_s)_{[i_s, i_s + q)} \sqsubseteq B_s$. Hence $\pi_P(\Omega_P) \subseteq X_P$ and $\mu_P(X_P) \ge \nu_P(\Omega_P) = 1$. Because $\pi_P \circ T_P = \sigma \circ \pi_P$ holds $\nu_P$-a.e., $\mu_P$ is $\sigma$-invariant, and for any Borel sets $A, B \subseteq \{0, 1\}^{\mathbb{Z}}$ and $t \in \mathbb{N}$, $\mu_P(A \cap \sigma^{-t} B) = \nu_P(\pi_P^{-1}(A) \cap T_P^{-t} \pi_P^{-1}(B)) \to \nu_P(\pi_P^{-1}(A))\,\nu_P(\pi_P^{-1}(B)) = \mu_P(A)\,\mu_P(B)$ by Proposition 3.6.
+\end{proof}
+
+\begin{lemma}[General dynamical consequences of minimality and strong mixing]
+Let $\mu$ be a $\sigma$-invariant strongly mixing Borel probability measure on $\{0, 1\}^{\mathbb{Z}}$.
+\begin{enumerate}
+\item $\mu$ is measure-theoretically weakly mixing: $N^{-1} \sum_{t=0}^{N-1} |\mu(A \cap \sigma^{-t} B) - \mu(A)\,\mu(B)| \to 0$ for all Borel $A, B$.
+\item $\mu$ is totally ergodic: for every $k \ge 1$ and every Borel $E$ with $\sigma^{-k} E = E$, $\mu(E) = 0$ or $\mu(E^c) = 0$.
+\item If $\mu(\{x\}) < 1$ for every $x \in \{0, 1\}^{\mathbb{Z}}$, then $\mu$ is non-atomic: $\mu(\{x\}) = 0$ for every $x$.
+\item If $X$ is a minimal subshift with $\mu(X) = 1$, then $\mu(U) > 0$ for every open set $U$ with $X \cap U \neq \emptyset$, and $X$ is both topologically strongly mixing and topologically weakly mixing.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The Ces\`{a}ro mean of a sequence converging to $0$ converges to $0$.
+(2) If $\sigma^{-k} E = E$, then $\mu(E) = \mu(E \cap \sigma^{-m k} E) \to \mu(E)^2$ as $m \to \infty$, so $\mu(E) \in \{0, 1\}$.
+
+(3) For any $x$, $\{x\}$ is Borel and $\mu(\{x\} \cap \sigma^{-t} \{x\}) \to \mu(\{x\})^2$. If $\mu(\{x\}) > 0$, then for all large $t$ the intersection $\{x\} \cap \sigma^{-t} \{x\}$ is nonempty, so $\sigma^t x = x$; applying this at $t$ and $t + 1$ gives $\sigma x = x$, whence $\mu(\{x\}) = \mu(\{x\} \cap \sigma^{-t}\{x\}) \to \mu(\{x\})^2$, forcing $\mu(\{x\}) = 1$, contrary to hypothesis.
+
+(4) If $U$ is open and $X \cap U \neq \emptyset$, minimality implies $X \subseteq \bigcup_{k \in \mathbb{Z}} \sigma^{-k} U$. By compactness of $X$, a finite subcover $X \subseteq \bigcup_{k \in F} \sigma^{-k} U$ yields $1 = \mu(X) \le |F|\,\mu(U)$ (as $\sigma$ and $\sigma^{-1}$ preserve $\mu$), so $\mu(U) > 0$. Now let $U, V$ be open with $X \cap U \neq \emptyset$ and $X \cap V \neq \emptyset$. Then $\mu(U)\,\mu(V) > 0$, and $\mu(X \cap U \cap \sigma^{-t} V) = \mu(U \cap \sigma^{-t} V) \to \mu(U)\,\mu(V) > 0$, so there exists $T$ such that $\mu(X \cap U \cap \sigma^{-t} V) > 0$---and hence $X \cap U \cap \sigma^{-t} V \neq \emptyset$---for all $t \ge T$, proving topological strong mixing. For topological weak mixing, given open $U_1, V_1, U_2, V_2$ meeting $X$, choose $T_1, T_2$ from topological strong mixing and set $t = \max(T_1, T_2)$.
+
+\end{proof}
+
+\begin{proof}[Proof of Theorem 1]
+Let $P$ be admissible. By Lemma 2.3 and Proposition 2.4, $X_P$ is a uniformly recurrent and topologically minimal subshift. By Lemma 3.7, $\mu_P$ is a $\sigma$-invariant, strongly mixing Borel probability measure with $\mu_P(X_P) = 1$, and by Proposition 2.6, $\mu_P$ is the unique $\sigma$-invariant Borel probability measure concentrated on $X_P$, so $(X_P, \mu_P)$ is strictly ergodic. Lemma 3.8(1), (2), and (4) give measure-theoretic weak mixing, total ergodicity, strict positivity on every open set meeting $X_P$, topological strong mixing, and topological weak mixing. Moreover, both symbols $0$ and $1$ occur in $B_1$ (since $m_0 = 0$ and $S_{0, 0} = 0^{2 a_0} (01)^{a_0}$ with $a_0 \ge 2$), so $X_P$ meets both disjoint open cylinders $[0]$ and $[1]$; for every $x \in \{0, 1\}^{\mathbb{Z}}$, the open set $\{x\}^c$ contains either $[0]$ or $[1]$, hence $\mu_P(\{x\}^c) > 0$ and $\mu_P(\{x\}) < 1$. Lemma 3.8(3) therefore yields $\mu_P(\{x\}) = 0$ for all $x$. Finally, if $X_P$ were countable, countable additivity would give $1 = \mu_P(X_P) = \sum_{x \in X_P} \mu_P(\{x\}) = 0$, a contradiction; thus $X_P$ is uncountable and in particular infinite.
+\end{proof}
+
+\section{Word Complexity and Exact Finite-Stage Language Stabilization}
+
+Throughout this section let $P = (m, r, a)$ satisfy $m_k \le k$, $r_k \ge 2$, and $a_k \ge r_k$ for all $k \in \mathbb{N}$. For a word $u$ and $q \ge 1$, let $\mathrm{pref}_q(u)$ denote the prefix of $u$ of length $\min(q, |u|)$ and $\mathrm{suff}_q(u)$ the suffix of $u$ of length $\min(q, |u|)$. Note three elementary factor-counting observations for any integer $q \ge 1$:
+
+\begin{itemize}
+\item For any finite word $u$, $|\{w : |w| = q \text{ and } w \sqsubseteq u\}| \le \max(0, |u| - q + 1)$, which is $0$ if $|u| < q$ and at most $|u|$ if $|u| \ge q$.
+\item For any word $u$ with $|u| \ge 1$ and any $k \ge 1$, every length-$q$ infix of $u^k$ begins at an offset $0 \le i < |u|$ inside a copy of $u$, so $|\{w : |w| = q \text{ and } w \sqsubseteq u^k\}| \le |u|$.
+\item For any two words $u_1, u_2$, every length-$q$ infix of $u_1 u_2$ crossing the junction between $u_1$ and $u_2$ has the form $\mathrm{suff}_{t}(u_1)\,\mathrm{pref}_{q - t}(u_2)$ for some $1 \le t \le q - 1$, contributing at most $q - 1 \le q$ distinct words.
+\end{itemize}
+\begin{lemma}[Single-transition confinement above the spacer floor]
+Fix $n, Q \in \mathbb{N}$ with $Q \le h_{n+1}$ and $Q \le Q_k = a_k h_{m_k}$ for all $k \ge n + 1$, and fix $1 \le q \le Q$. Define the family $\mathcal{G}_{n, q}$ of length-$q$ binary words to be the union of:
+\begin{enumerate}
+\item all length-$q$ infixes of $B_{n+1}$ and of $B'_{n+1}$;
+\item for every $k \ge n + 1$ with $m_k \le n$, all length-$q$ infixes of the three canonical periodic/transition words $B_{m_k}^q$, $(B'_{m_k})^q$, and $B_{m_k}^q (B'_{m_k})^q$, plus all length-$q$ junction words across the two interfaces $B_{n+1} \mid B_{m_k}^q$ and $(B'_{m_k})^q \mid B_{n+1}$;
+\item all length-$q$ junction words across the four interfaces $B_{n+1} \mid B_{n+1}$, $B_{n+1} \mid B'_{n+1}$, $B'_{n+1} \mid B_{n+1}$, and $B'_{n+1} \mid B'_{n+1}$.
+\end{enumerate}
+Then for every $s \ge n + 1$, every length-$q$ infix of $B_s$ and every length-$q$ infix of $B'_s$ belongs to $\mathcal{G}_{n, q}$.
+\end{lemma}
+
+\begin{proof}
+Observe first by induction on $s \ge n + 1$ that $\mathrm{pref}_q(B_s) = \mathrm{pref}_q(B'_s) = \mathrm{pref}_q(B_{n+1})$ and $\mathrm{suff}_q(B_s) = \mathrm{suff}_q(B'_s) = \mathrm{suff}_q(B_{n+1})$, because $B_s$ and $B'_s$ both start and end with $B_{n+1}$ (Lemma 2.2) and $|B_{n+1}| = h_{n+1} \ge Q \ge q$.
+We now prove the lemma by strong induction on $s \ge n + 1$. For $s = n + 1$, the claim holds by clause (1). Assume the claim holds for all stages in $[n + 1, s]$ ($s \ge n + 1$), and let $w$ be a length-$q$ infix of $B_{s+1}$ or $B'_{s+1}$. Write $B_{s+1}$ (or $B'_{s+1}$) in the form (3) as $B_s S_{s, j_0} B_s S_{s, j_1} \dots B_s S_{s, j_{r_s - 1}} B_s$, where each $j_t$ satisfies $0 \le j_t < r_s \le a_s$ (for $B'_{s+1}$, $j_0 = 1 < r_s$). Write each spacer as $S_{s, j} = U_j V_j$ where $U_j = B_{m_s}^{2 a_s - j}$ and $V_j = (B'_{m_s})^{a_s + j}$. Because $s \ge n + 1$ and $j < a_s$, we have $2 a_s - j > a_s$ and $a_s + j \ge a_s$, so all three constituent blocks $B_s$, $U_j$, and $V_j$ have lengths strictly or weakly exceeding $q$:
+
+\[
+\begin{aligned}
+|B_s| &= h_s \ge h_{n+1} \ge Q \ge q, \\
+|U_j| &= (2 a_s - j) h_{m_s} \ge a_s h_{m_s} = Q_s \ge Q \ge q, \\
+|V_j| &= (a_s + j)(h_{m_s} + 1) \ge Q_s \ge q.
+\end{aligned}
+\]
+Consequently, in the alternating decomposition $B_s \cdot U_{j_0} \cdot V_{j_0} \cdot B_s \cdot U_{j_1} \cdot V_{j_1} \dots B_s$, a contiguous slice $w$ of length $q$ can intersect \emph{at most two adjacent blocks}. There are six possibilities:
+
+\begin{itemize}
+\item \emph{$w \sqsubseteq B_s$:} covered by the induction hypothesis at stage $s$.
+\item \emph{$w$ crosses $B_s \mid U_j$:} since $\mathrm{suff}_q(B_s) = \mathrm{suff}_q(B_{n+1})$, if $m_s \le n$ then $\mathrm{pref}_q(U_j) = \mathrm{pref}_q(B_{m_s}^q)$ (as $q h_{m_s} \ge q$), so $w$ lies in clause (2) across $B_{n+1} \mid B_{m_s}^q$; if $m_s \ge n + 1$, then $h_{m_s} \ge q$, so $\mathrm{pref}_q(U_j) = \mathrm{pref}_q(B_{m_s}) = \mathrm{pref}_q(B_{n+1})$, and $w$ lies in clause (3) across $B_{n+1} \mid B_{n+1}$.
+\item \emph{$w$ crosses $V_j \mid B_s$:} symmetrically, if $m_s \le n$ then $\mathrm{suff}_q(V_j) = \mathrm{suff}_q((B'_{m_s})^q)$, placing $w$ in clause (2) across $(B'_{m_s})^q \mid B_{n+1}$; if $m_s \ge n + 1$, then $|B'_{m_s}| = h_{m_s} + 1 > q$, so $\mathrm{suff}_q(V_j) = \mathrm{suff}_q(B'_{m_s}) = \mathrm{suff}_q(B_{n+1})$, placing $w$ in clause (3) across $B_{n+1} \mid B_{n+1}$.
+\item \emph{$w \sqsubseteq U_j$ or $w \sqsubseteq V_j$:} if $m_s \le n$, then $w$ is a length-$q$ infix of $B_{m_s}^q$ or $(B'_{m_s})^q$ (since at most $q$ copies suffice to cover any length-$q$ slice), placing $w$ in clause (2); if $n + 1 \le m_s \le s$, then $|B_{m_s}| \ge q$ and $|B'_{m_s}| > q$, so $w$ either lies inside a single copy of $B_{m_s}$ or $B'_{m_s}$ (covered by the strong induction hypothesis at stage $m_s$) or crosses $B_{m_s} \mid B_{m_s}$ or $B'_{m_s} \mid B'_{m_s}$ (which equals $B_{n+1} \mid B_{n+1}$ in clause (3)).
+\item \emph{$w$ crosses $U_j \mid V_j$:} if $m_s \le n$, then $\mathrm{suff}_q(U_j) = \mathrm{suff}_q(B_{m_s}^q)$ and $\mathrm{pref}_q(V_j) = \mathrm{pref}_q((B'_{m_s})^q)$, placing $w$ in clause (2) inside $B_{m_s}^q (B'_{m_s})^q$; if $m_s \ge n + 1$, then $\mathrm{suff}_q(U_j) = \mathrm{suff}_q(B_{m_s}) = \mathrm{suff}_q(B_{n+1})$ and $\mathrm{pref}_q(V_j) = \mathrm{pref}_q(B'_{m_s}) = \mathrm{pref}_q(B_{n+1})$, placing $w$ in clause (3) across $B_{n+1} \mid B_{n+1}$.
+\end{itemize}
+Thus $w \in \mathcal{G}_{n, q}$ in every case, completing the strong induction.
+
+\end{proof}
+
+\begin{proof}[Proof of Theorem 2]
+(1) By Lemma 2.3 and Lemma 4.1 (noting that any $w \sqsubseteq B_s$ with $s \le n$ embeds in $B_{n+1}$ by Lemma 2.2), every length-$q$ word in $\mathcal{L}(X_P)$ lies in $\mathcal{G}_{n, q}$. We count the words in clauses (1)--(3) of Lemma 4.1:
+\begin{itemize}
+\item \emph{Clause (1) (infixes of $B_{n+1}$ and $B'_{n+1}$):} Every word $w$ of length $q$ occurring in $B_{n+1}$ or $B'_{n+1}$ decomposes according to the segments $B_n$ and $S_{n, j}$ ($0 \le j < r_n$, with $S_{n, 1}$ in $B'_{n+1}$ already among $\{S_{n, j} : 0 \le j < r_n\}$ as $r_n \ge 2$):
+\item entirely inside $B_n$: at most $h_n \mathbf{1}_{\{q \le h_n\}}$ words;
+\item entirely inside $B_{m_n}^{2 a_n - j}$: at most $h_{m_n}$ words (independent of $j$);
+\item entirely inside $(B'_{m_n})^{a_n + j}$: at most $h_{m_n} + 1$ words (independent of $j$);
+\item crossing the single internal transition $B_{m_n}^{2 a_n - j} \mid (B'_{m_n})^{a_n + j}$ inside some $S_{n, j}$: at most $q$ words (independent of $j$, or even counting per $j$ below);
+\item starting inside or overlapping the boundaries of $B_n S_{n, j} B_n$ for a specific $0 \le j < r_n$ (namely: crossing $B_n \mid S_{n, j}$, crossing $S_{n, j} \mid B_n$, crossing the internal $B_{m_n} \mid B'_{m_n}$ seam of $S_{n, j}$, bridging $B_n S_{n, j} B_n$ when $q > h_n$ or $q > |S_{n, j}|$, including the replacement of $S_{n, 0}$ by $S_{n, 1}$ in $B'_{n+1}$): each of the $r_n$ indices $j$ yields at most $6 q$ boundary-pinned starts (at most $q$ ending in or crossing into $S_{n, j}$ from the left, at most $q$ crossing its single internal junction, and at most $q$ crossing out of $S_{n, j}$ to the right, in each of $B_{n+1}$ and $B'_{n+1}$), giving altogether at most $h_n \mathbf{1}_{\{q \le h_n\}} + (2 h_{m_n} + 1) + 6 r_n q$ words.
+\item \emph{Clause (2) (each $m \in M$):} Infixes of $B_m^q$ give at most $h_m$ words; infixes of $(B'_m)^q$ give at most $h_m + 1$ words; junction words across $B_m^q \mid (B'_m)^q$, $B_{n+1} \mid B_m^q$, and $(B'_m)^q \mid B_{n+1}$ give at most $q - 1 < q$ words each, totaling at most $3 q + 2 h_m + 1$ words per $m \in M$.
+\item \emph{Clause (3) (four interfaces among $B_{n+1}, B'_{n+1}$):} Since $\mathrm{pref}_q(B'_{n+1}) = \mathrm{pref}_q(B_{n+1})$ and $\mathrm{suff}_q(B'_{n+1}) = \mathrm{suff}_q(B_{n+1})$, all four interfaces reduce to $B_{n+1} \mid B_{n+1}$ and contribute at most $q \le 4 q$ words.
+\end{itemize}
+Summing the three bounds yields (6).
+
+(2) Assume $m_k = \lfloor k / 2 \rfloor$ for all $k$, and let $|w| = q \le Q$. If $w \sqsubseteq B_{2n+3}$, then $w \in \mathcal{L}(X_P)$ by Lemma 2.3. Conversely, suppose $w \in \mathcal{L}(X_P)$. If $q = 0$, $w = \epsilon \sqsubseteq B_{2n+3}$. If $1 \le q \le Q$, Lemma 4.1 places $w$ in $\mathcal{G}_{n, q}$, and we verify that every word of $\mathcal{G}_{n, q}$ is already an infix of $B_{2n+3}$:
+
+\begin{itemize}
+\item Stage $t = 2 n + 2 \ge n + 1$ has $m_{2n+2} = n + 1$, so $B_{2n+3}$ contains the subword $B_{2n+2}\,B_{n+1}^{2 a_t}\,(B'_{n+1})^{a_t}\,B_{2n+2}$ with $a_t \ge r_t \ge 2$. Therefore $B_{n+1}$, $B'_{n+1}$, and $B_{n+1} B_{n+1}$ (whose junction realizes clause (3), since $h_{n+1} \ge q$) all appear as contiguous infixes of $B_{2n+3}$, covering clauses (1) and (3).
+\item For clause (2), if $k \ge n + 1$ satisfies $\lfloor k / 2 \rfloor = m \le n$, then $n + 1 \le k \le 2 n + 1$. At this very stage $k$, $B_{k+1}$ contains $B_k\,B_m^{2 a_k}\,(B'_m)^{a_k}\,B_k$, with $|B_m^{2 a_k}| \ge Q_k \ge q$, $|(B'_m)^{a_k}| \ge Q_k \ge q$, $\mathrm{suff}_q(B_k) = \mathrm{suff}_q(B_{n+1})$, and $\mathrm{pref}_q(B_k) = \mathrm{pref}_q(B_{n+1})$ (as $k \ge n + 1$). Hence all five families of clause (2) for $m$ already occur in $B_{k+1}$, and since $k + 1 \le 2 n + 2 < 2 n + 3$, Lemma 2.2 gives $B_{k+1} \sqsubseteq B_{2n+3}$.
+\end{itemize}
+Thus $w \sqsubseteq B_{2n+3}$.
+
+\end{proof}
+
+\section{The Explicit Computable Canonical Subshift $X_{*}$}
+
+\subsection{Initial stage parameters and iterated-logarithmic admissibility}
+
+Recall the definitions (7)--(8) of $\varphi(k)$ and $P_{*} = (m^{*}, r^{*}, a^{*})$, writing $d^{*}_n = 2 (n + 2) \varphi(n)$ for $n \ge 1$ so that $a^{*}_n = \max\bigl(r^{*}_n, \lfloor h^{*}_n / (d^{*}_n (3 h^{*}_{m^{*}_n} + 1)) \rfloor\bigr)$ for every $n \ge 1$. Table 2 lists the exact integer values of $P_{*}$ for stages $n = 0, 1, 2, 3, 4$. Observe that at $n = 2$, $m^{*}_n$ jumps from $0$ to $1$ (sending $h^{*}_{m^{*}_n}$ from $1$ to $30{,}234{,}385$), so the $r^{*}_2 = 4320$ branch of the maximum wins; for every stage $n \ge 3$, the quotient branch strictly dominates $r^{*}_n$ and enforces the exact elevation balance $C^{*}_n \asymp h^{*}_n / (n \varphi(n))$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact integer parameters of the canonical schedule $P_{*} = (m^{*}, r^{*}, a^{*})$ for stages $n = 0, 1, 2, 3, 4$.}
+\label{tab:canonical}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$n$ & $m^{*}_n$ & $\varphi(n{+}1)$ & $r^{*}_n$ & $a^{*}_n$ & $Q^{*}_n = a^{*}_n h^{*}_{m^{*}_n}$ & $h^{*}_n = |B^{*}_n|$ \\
+\midrule
+$0$ & $0$ & $27$ & $2{,}592$ & $2{,}592$ & $2{,}592$ & $1$ \\
+$1$ & $0$ & $27$ & $3{,}456$ & $46{,}658$ & $46{,}658$ & $30{,}234{,}385$ \\
+$2$ & $1$ & $27$ & $4{,}320$ & $4{,}320$ & $130{,}612{,}543{,}200$ & $105{,}171{,}239{,}377$ \\
+$3$ & $1$ & $64$ & $12{,}288$ & $87{,}676$ & $2{,}650{,}829{,}939{,}260$ & $2{,}147{,}183{,}513{,}211{,}457$ \\
+$4$ & $2$ & $64$ & $14{,}336$ & $109{,}297$ & $11{,}494{,}900{,}950{,}187{,}969$ & $26{,}484{,}458{,}389{,}889{,}329{,}729$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+(The corresponding spacer base lengths $C^{*}_n = a^{*}_n (3 h^{*}_{m^{*}_n} + 1)$ for stages $n = 0, 1, 2, 3$, and $4$ equal $10{,}368$, $186{,}632$, $391{,}837{,}633{,}920$, $7{,}952{,}489{,}905{,}456$, and $34{,}484{,}702{,}850{,}673{,}204$, respectively.)
+
+\begin{lemma}[Summability, quotient dominance, and admissibility of $P_{*}$]\leavevmode
+\begin{enumerate}
+\item The function $\beta$ is monotone with $2^{\beta(k) - 1} \le k < 2^{\beta(k)}$ for all $k \ge 1$, the weight $\varphi$ is monotone with $\varphi(k) \ge 27$ for all $k \ge 0$, and the series $\sum_{n=0}^{\infty} ((n + 2)\,\varphi(n))^{-1}$ converges.
+\item For every $n \ge 3$, $r^{*}_n d^{*}_n (3 h^{*}_{m^{*}_n} + 1) \le h^{*}_n$, so the quotient branch attains $a^{*}_n$ and
+\begin{equation}\label{eq:28}
+\frac{h^{*}_n}{16 (n + 2)\,\varphi(n)} \le Q^{*}_n < h^{*}_n, \qquad
+\frac{C^{*}_n + r^{*}_n}{h^{*}_n} \le \frac{1}{(n + 2)\,\varphi(n)}.
+\end{equation}
+\item The sequence $n \mapsto Q^{*}_n$ is strictly increasing on $\mathbb{N}$, and $P_{*}$ is admissible.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) For $k \ge 1$, $\{i \in [0, k) : 2^i \le k\} = \{0, \dots, t\}$ where $t$ is the unique integer with $2^t \le k < 2^{t+1}$, so $\beta(k) = t + 1$; monotonicity of $\beta$ and $\varphi$ follows, and $\varphi(0) = \beta(4)\,\beta(7)^2 = 3 \cdot 3^2 = 27$. For summability, perform double dyadic condensation: grouping $n + 4 \in [2^j, 2^{j+1})$ ($j \ge 2$), each block has $2^j$ terms with $n + 2 \ge 2^{j-1}$, $\beta(n + 4) = j + 1 \ge j$, and $\beta(\beta(n + 4) + 4) \ge \beta(j + 4)$, so the $j$-th block sum is at most $2 / (j\,\beta(j + 4)^2)$; grouping $j \in [2^s, 2^{s+1})$ ($s \ge 1$) then bounds the $s$-th super-block by $2^s \cdot 2 / (2^s (s + 1)^2) = 2 / (s + 1)^2$, which is summable.
+(2) We prove $r^{*}_n d^{*}_n (3 h^{*}_{m^{*}_n} + 1) \le h^{*}_n$ by induction on $n \ge 3$. For $n = 3$, Lemma 2.1(3) gives $h^{*}_3 \ge r^{*}_2 a^{*}_2 (3 h^{*}_1 + 1) \ge 4320^2 (3 h^{*}_1 + 1)$, while $r^{*}_3 d^{*}_3 (3 h^{*}_1 + 1) = 12288 \cdot 270 (3 h^{*}_1 + 1)$ and $12288 \cdot 270 = 3{,}317{,}760 < 18{,}662{,}400 = 4320^2$. For the step from $n \ge 3$ to $n + 1$, observe that $\beta(k + 5) \le \beta(k + 4) + 1$, giving $\varphi(k + 1) \le 4 \varphi(k)$, hence $r^{*}_{n+1} \le 8 r^{*}_n$ and $d^{*}_{n+1} \le 8 d^{*}_n$. If $n + 1$ is odd, then $m^{*}_{n+1} = m^{*}_n$, while $h^{*}_{n+1} \ge r^{*}_n h^{*}_n$ with $r^{*}_n \ge 2592 > 64$, giving $r^{*}_{n+1} d^{*}_{n+1} (3 h^{*}_{m^{*}_{n+1}} + 1) \le 64 r^{*}_n d^{*}_n (3 h^{*}_{m^{*}_n} + 1) \le 64 h^{*}_n \le h^{*}_{n+1}$. If $n + 1 = 2 t$ is even ($t \ge 2$), then $m^{*}_{n+1} = t$ and $h^{*}_{2t} \ge r^{*}_{2t-1} r^{*}_{2t-2} \dots r^{*}_t h^{*}_t$; since $2 t - 1 \ge t + 1$, there are at least two factors in the product and $3 h^{*}_t + 1 \le 4 h^{*}_t$, while $r^{*}_{2t} \le 8 r^{*}_{2t-1}$ and $d^{*}_{2t} = 2 (2 t + 2) \varphi(2 t) \le \frac{1}{4} r^{*}_{2t-2}$ (using $\varphi(2 t) \le 4 \varphi(2 t - 1)$ and checking $t = 2$ directly where $r^{*}_4 d^{*}_4 \cdot 4 = 14336 \cdot 768 \cdot 4 < 12288 \cdot 4320 = r^{*}_3 r^{*}_2$), yielding $r^{*}_{2t} d^{*}_{2t} (3 h^{*}_t + 1) \le 4 r^{*}_{2t} d^{*}_{2t} h^{*}_t \le r^{*}_{2t-1} r^{*}_{2t-2} h^{*}_t \le h^{*}_{2t}$.
+
+Thus for $n \ge 3$, $a^{*}_n = \lfloor h^{*}_n / (d^{*}_n (3 h^{*}_{m^{*}_n} + 1)) \rfloor \ge r^{*}_n \ge 2$, so $a^{*}_n \ge \frac{1}{2} h^{*}_n / (d^{*}_n (3 h^{*}_{m^{*}_n} + 1))$, whence $Q^{*}_n = a^{*}_n h^{*}_{m^{*}_n} \ge h^{*}_n / (8 d^{*}_n) = h^{*}_n / (16 (n + 2) \varphi(n))$, and $Q^{*}_n < a^{*}_n (3 h^{*}_{m^{*}_n} + 1) \le h^{*}_n / d^{*}_n < h^{*}_n$. Furthermore $C^{*}_n = a^{*}_n (3 h^{*}_{m^{*}_n} + 1) \le h^{*}_n / d^{*}_n = h^{*}_n / (2 (n + 2) \varphi(n))$ and $r^{*}_n \le h^{*}_n / d^{*}_n$ (as $d^{*}_n \ge 1$), so $(C^{*}_n + r^{*}_n) / h^{*}_n \le 1 / ((n + 2) \varphi(n))$.
+
+(3) Strict monotonicity $Q^{*}_k < Q^{*}_{k+1}$ holds for $k = 0, 1, 2$ by Table 2 (verified without expanding $h^{*}_1$ via $a^{*}_1 < h^{*}_1 \le Q^{*}_2$ and (28) at $n = 3$), and for $k \ge 3$ by $Q^{*}_k < h^{*}_k$ and $Q^{*}_{k+1} \ge h^{*}_{k+1} / (16 (k + 3) \varphi(k + 1)) \ge r^{*}_k h^{*}_k / (16 (k + 3) \varphi(k + 1)) = 2 h^{*}_k > h^{*}_k$ (since $r^{*}_k = 32 (k + 3) \varphi(k + 1)$). Admissibility (5) now follows: $m^{*}_n = \lfloor n / 2 \rfloor \le n$ diverges, $r^{*}_n \ge 2592 \ge 2$ diverges, $a^{*}_n \ge r^{*}_n$ by construction, $\sum_n (C^{*}_n + r^{*}_n) / h^{*}_n < \infty$ by (1) and (2), and since $h^{*}_n \ge 3^n$ while $r^{*}_n = O(n (\log n) (\log \log n)^2)$, we have $(r^{*}_n)^2 / h^{*}_n \to 0$.
+
+\end{proof}
+
+\subsection{Asymptotic word complexity, non-summability, and primitive recursiveness}
+
+\begin{lemma}[Scale growth and exact upper bound on $p_{X_{*}}(q)$]
+There exists $C > 0$ such that $p_{X_{*}}(q) \le C\,q\,(\log q)\,(\log \log \log q)^2$ for every $q \ge 16$, and $\sum_{q=0}^{\infty} 1 / p_{X_{*}}(q) = \infty$.
+\end{lemma}
+
+\begin{proof}
+Since $Q^{*}_n$ is strictly increasing and unbounded, there exists $N_0 \ge 16$ such that for every $q > Q^{*}_{N_0}$ there is a unique $n \ge N_0$ with $Q^{*}_n < q \le Q^{*}_{n+1}$. By Lemma 5.1(2) and (3), $Q^{*}_{n+1} < h^{*}_{n+1}$ and $Q^{*}_{n+1} \le Q^{*}_k$ for all $k \ge n + 1$. Since $h^{*}_{m+1} \ge 3 h^{*}_m$ for every $m$ (Lemma 2.1(4)), the geometric tail bound gives $\sum_{m=0}^{n} h^{*}_m \le 2 h^{*}_n$, and $h^{*}_{m^{*}_n} \le h^{*}_n$. Applying Theorem 2(1) with $Q = Q^{*}_{n+1}$ and $M = \{0, \dots, n\}$ and substituting $h^{*}_n \le 16 (n + 2) \varphi(n) Q^{*}_n < 16 (n + 2) \varphi(n) q$ from (28) together with $r^{*}_n = 32 (n + 3) \varphi(n + 1)$ yields the linear-in-$h^{*}_n$ estimate
+\begin{equation}\label{eq:29}
+p_{X_{*}}(q) \le 7 h^{*}_n + (6 r^{*}_n + 4 n + 9) q
+  \le C_1\,(n + 3)\,\varphi(n + 1)\,q
+\end{equation}
+for an explicit numerical constant $C_1$ (for instance $C_1 = 400$). On the other hand, for every $k \ge 1$, $h^{*}_{k+1} \ge r^{*}_k h^{*}_k \ge 32 (k + 3) h^{*}_k$, so for $n \ge 16$, $q > Q^{*}_n > h^{*}_{n-1} \ge (n - 1)!$, whence $\log q \ge \log((n - 1)!) \ge c_1 n \log n$ for $c_1 > 0$. By (7), $\beta(n + 5) = \Theta(\log n)$ and $\beta(\beta(n + 5) + 4) = \Theta(\log \log n)$, so
+
+\[
+(n + 3)\,\varphi(n + 1) \le C_2\,n\,(\log n)\,(\log \log n)^2.
+\]
+Since $n \log n \le c_1^{-1} \log q$ and $\log n \ge 2$ for $n \ge 16$, we have $\log \log n \le 2 \log \log \log q$ for all sufficiently large $n$, yielding the bound $p_{X_{*}}(q) \le C_3\,q\,(\log q)\allowbreak (\log \log \log q)^2$ for every $q \ge Q_1$. Taking the maximum of $C_3$ with the finitely many positive quotients $p_{X_{*}}(q) /\allowbreak (q (\log q) (\log \log \log q)^2)$ over $16 \le q < Q_1$ (noting that $\log \log \log 16 > \log \log 2.77 > \log 1.01 > 0$) yields (9) with $C > 0$.
+
+For reciprocal divergence, if $\sum_{q=0}^{\infty} 1 / p_{X_{*}}(q)$ converged, comparison via (9) would imply convergence of the tail series $\sum_{q \ge Q_2} (q (\log q) (\log \log \log q)^2)^{-1}$. However, applying Cauchy's dyadic condensation test three successive times transforms this series first into $\sum_k (k (\log \log k)^2)^{-1}$, then into $\sum_m (\log m)^{-2}$, and finally into $\sum_s 2^s / s^2 = \infty$ (since $2^s / s^2 \not\to 0$), a contradiction.
+
+\end{proof}
+
+\begin{proof}[Proof of Theorem 3]
+Admissibility of $P_{*}$ (Lemma 5.1(3)) gives all conclusions of Theorem 1, and Lemma 5.2 establishes parts (1) and (2). For part (3), let $\varepsilon > 0$. Using $s^{-2} \exp(\varepsilon s / 2) \to \infty$ as $s \to \infty$, we have $(\log \log \log q)^2 / (\log \log q)^{\varepsilon} \to 0$ as $q \to \infty$, which combined with (9) gives $p_{X_{*}}(q) = o\bigl(q (\log q) (\log \log q)^{\varepsilon}\bigr)$; since $\log \log q \le \log q$ and $(\log q)^{1 + \varepsilon} = o(q^{\varepsilon})$, the two coarser little-$o$ estimates follow, and $p_{X_{*}}(q) = o(q^2)$ implies $q^{-1} \log p_{X_{*}}(q) \le (2 \log q + O(1)) / q \to 0$, i.e., $h_{\mathrm{top}}(X_{*}) = 0$.
+For part (4), let $w \in \{0, 1\}^{*}$ and set $n = |w| + 2$. Then $2 n + 3 = 2 |w| + 7$, and since $Q^{*}$ is strictly increasing (Lemma 5.1(3)) and $n + 1 \ge 3$, we have $|w| \le n + 1 \le Q^{*}_{n+1} < h^{*}_{n+1}$ and $Q^{*}_{n+1} \le Q^{*}_k$ for all $k \ge n + 1$. Applying Theorem 2(2) at $(n, Q^{*}_{n+1})$ gives $w \in \mathcal{L}(X_{*}) \iff w \sqsubseteq B^{*}_{2 |w| + 7} \iff \mathrm{Dec}_{*}(w) = 1$. Finally, $\beta$, $\varphi$, the finite-history recursion $n \mapsto \bigl((h^{*}_0, a^{*}_0), \dots, (h^{*}_n, a^{*}_n)\bigr)$, the finite-history block recursion $n \mapsto \bigl((B^{*}_0, B'^{*}_0), \dots, (B^{*}_n, B'^{*}_n)\bigr)$, and the bounded-offset infix test $(w, u) \mapsto \bigvee_{i=0}^{|u|} (u_{[i, i + |w|)} = w)$ are all composed from primitive recursive list and arithmetic operations (addition, subtraction, multiplication, Euclidean division, exponentiation, bounded list iteration, list indexing, and concatenation) with zero unbounded search. Hence $\mathrm{Dec}_{*}$ is primitive recursive, and in particular Turing computable.
+
+\end{proof}
+
+\section{Near-Linear Full-Sequence and Arbitrary Superlinear Subsequence Realization}
+
+\subsection{Olivier's lemma and the factorial-summable envelope (Theorem 4)}
+
+\begin{lemma}[Olivier's theorem \cite{ref30}]
+If $(c_n)_{n \in \mathbb{N}}$ is a nonincreasing sequence of nonnegative real numbers with $\sum_{n=0}^{\infty} c_n < \infty$, then $\lim_{n \to \infty} n c_n = 0$.
+\end{lemma}
+
+\begin{proof}
+Given $\delta > 0$, convergence of $\sum c_n$ gives $N$ such that $\sum_{k=m}^{n} c_k < \delta / 2$ whenever $N \le m \le n$. For every $n \ge 2 N$, setting $m = \lfloor n / 2 \rfloor \ge N$ and using monotonicity $c_n \le c_k$ for $m \le k \le n$ gives $(n - m) c_n \le \sum_{k=m}^{n} c_k < \delta / 2$; since $n \le 2 (n - m)$, we obtain $0 \le n c_n < \delta$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem 4]
+(1) Choose $q_0 \ge 2$ such that $f(q) > 0$ and $g(q) \le g(q + 1)$ for all $q \ge q_0$, where $g(q) = f(q) / q$. Set $N_0 = q_0 + 3$ and $u_n = g((n + N_0)!)$ for $n \in \mathbb{N}$. Then $u_n > 0$, $(u_n)$ is nondecreasing, and $\sum_{n=0}^{\infty} 1 / u_n = \sum_{n=0}^{\infty} (n + N_0)! / f((n + N_0)!) < \infty$.
+\emph{Step 1 (Dyadic-step regularization).} Define $(v_n)_{n \in \mathbb{N}}$ recursively by $v_0 = \min(u_0, 1)$ and $v_{n+1} = \min(u_{n+1}, 2 v_n)$. By induction on $n$, $0 < v_n \le u_n$, $v_n \le v_{n+1} \le 2 v_n$, and $v_n \le 2^n$. Moreover, $1 / v_{n+1} = \max\bigl(1 / u_{n+1}, (2 v_n)^{-1}\bigr) \le 1 / u_{n+1} + \frac{1}{2} (1 / v_n)$, so summing over $0 \le n < K$ yields $\sum_{n=0}^{K} 1 / v_n \le 2 / v_0 + 2 \sum_{n=0}^{\infty} 1 / u_{n+1} < \infty$. Thus $\sum_{n=0}^{\infty} 1 / v_n < \infty$, whence $1 / v_n \to 0$ and, by Lemma 6.1 applied to $c_n = 1 / v_n$, $n / v_n \to 0$.
+
+\emph{Step 2 (Amplified summable spacer weights).} Write $T_n = \sum_{k=0}^{\infty} v_{n+k}^{-1} > 0$ for the positive tail sum (so $T_n = 1 / v_n + T_{n+1}$ and $T_n \downarrow 0$), and define
+
+\begin{equation}\label{eq:30}
+\varepsilon_n = \min\left(\frac{1}{16},\; \frac{1}{v_n \sqrt{T_n}}\right) > 0.
+\end{equation}
+Since $T_{n+1} < T_n$ and $1 / v_n = T_n - T_{n+1} = (\sqrt{T_n} - \sqrt{T_{n+1}})(\sqrt{T_n} + \sqrt{T_{n+1}}) \le 2 \sqrt{T_n} (\sqrt{T_n} - \sqrt{T_{n+1}})$, we have $\varepsilon_n \le (v_n \sqrt{T_n})^{-1} \le 2 (\sqrt{T_n} - \sqrt{T_{n+1}})$, whose partial sums telescope to at most $2 \sqrt{T_0} < \infty$; thus $\sum_{n=0}^{\infty} \varepsilon_n < \infty$. Simultaneously,
+
+\begin{equation}\label{eq:31}
+\frac{1}{\varepsilon_n v_n} = \max\left(\frac{16}{v_n},\; \sqrt{T_n}\right)
+  \le \frac{16}{v_n} + \sqrt{T_n} \longrightarrow 0 \quad (n \to \infty),
+\end{equation}
+and $1 / \varepsilon_n \le (16 + \sqrt{T_0})\,2^n$ (since $v_n \le 2^n$ and $T_n \le T_0$).
+
+\emph{Step 3 (Adaptive dual-block schedule).} Define $P = (m, r, a)$ by $m_n = \lfloor n / 2 \rfloor$,
+
+\begin{equation}\label{eq:32}
+r_n = \max\bigl(64 (n + N_0 + 1),\; \lceil 32 / \varepsilon_{n+1} \rceil\bigr)
+  \cdot \begin{cases} N_0! & \text{if } n = 0, \\ 1 & \text{if } n \ge 1, \end{cases}
+\end{equation}
+$a_0 = r_0$, and for every $n \ge 0$,
+
+\begin{equation}\label{eq:33}
+a_{n+1} = \max\left(r_{n+1},\;
+  \left\lfloor \frac{\varepsilon_{n+1} h_{n+1}}{3 h_{\lfloor (n+1)/2 \rfloor} + 1} \right\rfloor\right).
+\end{equation}
+Observe first that $r_n \le C_1 2^n$ (since $1 / \varepsilon_{n+1} \le C_0 2^{n+1}$) and $h_{n+1} \ge r_n h_n \ge 64 (n + N_0 + 1) h_n$, so by induction $h_n \ge 64^n (n + N_0)!$ for all $n \ge 1$. Because $1 / \varepsilon_n = O(2^n)$ and $r_n = O(2^n)$, the product $r_n (3 h_{m_n} + 1) / \varepsilon_n$ is strictly dominated by $\frac{1}{2} h_n$ for all $n \ge N_1$: indeed, for $n \ge 4$, $m_n = \lfloor n / 2 \rfloor \le n - 2$, so $h_n / h_{m_n} \ge \prod_{k=m_n}^{n-1} r_k \ge 64^{n - m_n} \ge 8^n$, while $4 r_n / \varepsilon_n \le 4 C_0 C_1 4^n$, and $(4 / 8)^n \to 0$. Thus for every $n \ge N_1 + 1$:
+
+\begin{itemize}
+\item the floor branch in (33) achieves $a_n \ge r_n \ge 2$, giving $C_n = a_n (3 h_{m_n} + 1) \le \varepsilon_n h_n$ and $r_n \le \varepsilon_n h_n$, so $(C_n + r_n) / h_n \le 2 \varepsilon_n$ (summable);
+\item $a_n \ge \frac{1}{2} \varepsilon_n h_n / (3 h_{m_n} + 1)$, so $Q_n = a_n h_{m_n} \ge \frac{1}{8} \varepsilon_n h_n$ and $Q_n < C_n \le \frac{1}{16} h_n < h_n$;
+\item $Q_{n+1} \ge \frac{1}{8} \varepsilon_{n+1} h_{n+1} \ge \frac{1}{8} \varepsilon_{n+1} r_n h_n \ge 4 h_n > h_n > Q_n$ (since $r_n \ge 32 / \varepsilon_{n+1}$ by (32));
+\item $Q_n \ge \frac{1}{8} \varepsilon_n \cdot 64^n (n + N_0)! \ge (n + N_0)!$ for all $n \ge N_2$, since $(64 / 2)^n = 32^n \to \infty$;
+\item $r_n^2 / h_n \le C_1^2 (4 / 64)^n \to 0$.
+\end{itemize}
+Hence $P$ is admissible (so Theorem 1 applies) and $(Q_n)_{n \ge N_1 + 1}$ is strictly increasing and unbounded.
+
+\emph{Step 4 (Complexity ratio $p_{X_P}(q) / f(q) \to 0$ and zero entropy).} For every $q > Q_{N_2}$, pick the unique $n \ge N_2$ with $Q_n < q \le Q_{n+1}$. Since $Q_{n+1} < h_{n+1}$ and $Q_{n+1} \le Q_k$ for all $k \ge n + 1$, Theorem 2(1) with $M = \{0, \dots, n\}$ and $\sum_{m=0}^{n} h_m \le 2 h_n$ gives
+
+\begin{equation}\label{eq:34}
+p_{X_P}(q) \le 7 h_n + \bigl(6 r_n + 6 (n + 1) + 4\bigr) q
+  \le \left(\frac{56}{\varepsilon_n} + 6 r_n + 6 n + 10\right) q,
+\end{equation}
+using $h_n \le (8 / \varepsilon_n) Q_n < (8 / \varepsilon_n) q$. On the other hand, $q > Q_n \ge (n + N_0)! \ge q_0$, so monotonicity of $g$ gives $f(q) / q = g(q) \ge g((n + N_0)!) = u_n \ge v_n$. Dividing (34) by $f(q) \ge q v_n$ gives
+
+\begin{equation}\label{eq:35}
+0 \le \frac{p_{X_P}(q)}{f(q)}
+  \le \frac{56}{\varepsilon_n v_n} + \frac{6 r_n}{v_n} + \frac{6 n + 10}{v_n}.
+\end{equation}
+For $n \ge 1$, (32) yields $r_n \le 64 (n + N_0 + 1) + 32 / \varepsilon_{n+1} + 1$, and because $v_{n+1} \le 2 v_n$ we have $(32 / \varepsilon_{n+1}) / v_n \le 64 / (\varepsilon_{n+1} v_{n+1})$. By (31), $1 / v_n \to 0$, and $n / v_n \to 0$, all three terms on the right-hand side of (35) vanish as $n \to \infty$ (hence as $q \to \infty$), proving $p_{X_P}(q) / f(q) \to 0$. Similarly, dividing (34) by $q^2$ and using $q \ge (n + N_0)!$ together with $2^n / n! \to 0$ yields $p_{X_P}(q) / q^2 \to 0$, and hence $h_{\mathrm{top}}(X_P) = 0$.
+
+(2) Assume $\sum_{q=0}^{\infty} 1 / f(q) < \infty$. Choose $N \ge 2$ with $f(q) > 0$ and $f(q) / q \le f(q + 1) / (q + 1)$ for all $q \ge N$; in particular $f(q) \le f(q + 1)$ for all $q \ge N$. For every $k \in \mathbb{N}$, $(k + N + 1)! - (k + N)! = (k + N) (k + N)! \ge \frac{1}{2} (k + N + 1)!$, so by monotonicity of $f$ on $[(k + N)!, (k + N + 1)!)$,
+
+\[
+\frac{(k + N + 1)!}{f((k + N + 1)!)}
+  \le 2 \sum_{q = (k + N)!}^{(k + N + 1)! - 1} \frac{1}{f(q)}.
+\]
+Since the intervals $[(k + N)!, (k + N + 1)!)$ are pairwise disjoint subsets of $[N, \infty)$, summing over $k$ yields $\sum_{n=0}^{\infty} n! / f(n!) < \infty$, and part (1) applies.
+
+\end{proof}
+
+\subsection{Arbitrary superlinear subsequence realization (Theorem 5)}
+
+\begin{proof}[Proof of Theorem 5]
+Assume $f(q) / q \to \infty$ as $q \to \infty$. For each $k \in \mathbb{N}$, choose an integer $M_k \ge 1$ such that $f(q) / q \ge (k + 2)^4$ for every $q \ge M_k$. Define a rapidly separated sequence of \emph{checkpoint stages} $(n_k)_{k \in \mathbb{N}}$ recursively by $n_0 = \max(M_0 + 10, 32)$ and
+\begin{equation}\label{eq:36}
+n_{k+1} = \max\bigl(2 n_k + 10,\; M_{k+1} + 10,\; 4 (k + 3)^3\bigr).
+\end{equation}
+Then $n_0 < n_1 < \dots$, $n_{k+1} \ge 2 n_k + 10$, $n_k \ge M_k + 10$, and $n_k \ge 4 (k + 2)^3$ for every $k \in \mathbb{N}$. For each $k \in \mathbb{N}$, define the \emph{holding window} $W_k = \{t \in \mathbb{N} : n_k + 1 \le t \le 2 n_k + 1\}$. Since $2 n_k + 1 < 2 n_k + 10 \le n_{k+1}$, the windows $(W_k)_{k \in \mathbb{N}}$ and the singleton checkpoints $(\{n_k\})_{k \in \mathbb{N}}$ are mutually disjoint. Define $P = (m, r, a)$ by setting $a_t = r_t$ for all $t \in \mathbb{N}$ and
+
+\begin{equation}\label{eq:37}
+m_t = \begin{cases} n_k & \text{if } t \in W_k, \\
+  \lfloor t / 2 \rfloor & \text{otherwise,} \end{cases}
+\qquad
+r_t = \begin{cases} k + 2 & \text{if } t \in W_k, \\
+  4 (k + 2)^3 & \text{if } t = n_k, \\
+  t + 2 & \text{otherwise.} \end{cases}
+\end{equation}
+For $t \in W_k$, $\lfloor t / 2 \rfloor \le n_k = m_t < t$, so $\lfloor t / 2 \rfloor \le m_t \le t$ for all $t$ (whence $m_t \to \infty$). Likewise $2 \le r_t \le t + 2$ for all $t$ (for $t \in W_k$, $k \le n_k < t$; for $t = n_k$, $4 (k + 2)^3 \le n_k$), and $r_t \to \infty$ (given $M$, every $t \ge \max(M, 2 n_M + 2)$ satisfies $r_t \ge M + 2$, since $t \in W_k$ forces $k > M$).
+
+\emph{Admissibility of $P$.} By Lemma 2.1(3), $h_{t+1} \ge 2 h_t$ and $h_{t+1} \ge r_t h_t$ for all $t$, so $h_{s+j} \ge 2^j h_s$. Split the spacer-ratio series $\sum_{t=0}^{\infty} \varepsilon_t$, where $\varepsilon_t = (C_t + r_t) / h_t$, into stages outside and inside $\bigcup_{k=0}^{\infty} W_k$:
+
+\begin{itemize}
+\item \emph{Outside $\bigcup_{k=0}^{\infty} W_k$ (including every checkpoint $t = n_k$):} we have $m_t = \lfloor t / 2 \rfloor$ and $a_t = r_t \le t + 2$, so $C_t + r_t = r_t (3 h_{\lfloor t/2 \rfloor} + 2) \le 5 (t + 2) h_{\lfloor t/2 \rfloor}$, while $h_t \ge 2^{t - \lfloor t/2 \rfloor} h_{\lfloor t/2 \rfloor} \ge 2^{t/2} h_{\lfloor t/2 \rfloor}$. Hence $\varepsilon_t \le 5 (t + 2) 2^{-t/2}$, which is summable over $t \in \mathbb{N}$.
+\item \emph{Inside $W_k$:} write $t = n_k + 1 + j$ with $0 \le j \le n_k$. Then $m_t = n_k$, $a_t = r_t = k + 2$, and $h_t \ge 2^j h_{n_k + 1} \ge 2^j r_{n_k} h_{n_k} = 2^j \cdot 4 (k + 2)^3 h_{n_k}$, so
+\begin{equation}\label{eq:38}
+\varepsilon_t = \frac{(k + 2)(3 h_{n_k} + 1) + (k + 2)}{h_t}
+    \le \frac{5 (k + 2) h_{n_k}}{2^j \cdot 4 (k + 2)^3 h_{n_k}}
+    = \frac{5}{4 (k + 2)^2}\,2^{-j}.
+\end{equation}
+Summing over $0 \le j \le n_k$ yields at most $\frac{5}{2 (k + 2)^2}$ for the entire window $W_k$, which is summable over $k \in \mathbb{N}$.
+
+\end{itemize}
+Since $r_t^2 / h_t \le (t + 2)^2 / 2^t \to 0$, the schedule $P$ is admissible and Theorem 1 applies.
+
+\emph{Subsequence complexity at $q_k = h_{n_k} + 1$.} Because $(n_k)$ and $(h_n)$ are strictly increasing, $(q_k)$ is strictly increasing, and $q_k > h_{n_k} \ge n_k \ge M_k$, giving $f(q_k) \ge (k + 2)^4 q_k > 0$. Apply Theorem 2(1) at stage $n = n_k$ and threshold $Q = q_k$: we have $1 \le q_k = h_{n_k} + 1 \le 2 h_{n_k} \le h_{n_k + 1}$; for every $s \in W_k$, $m_s = n_k$ and $a_s = k + 2 \ge 2$, so $Q_s = a_s h_{n_k} \ge 2 h_{n_k} \ge q_k$; and for every $s \ge 2 n_k + 2$, $m_s \ge \lfloor s / 2 \rfloor \ge n_k + 1 > n_k$ and $a_s \ge 2$, so $Q_s = a_s h_{m_s} \ge 2 h_{n_k + 1} > q_k$. Moreover, the only index in $\{m_s : s \ge n_k + 1 \text{ and } m_s \le n_k\}$ is $n_k$ itself, so we may take the singleton $M = \{n_k\}$. Because $q_k = h_{n_k} + 1 > h_{n_k}$, the indicator term $h_{n_k} \mathbf{1}_{\{q_k \le h_{n_k}\}}$ in (6) vanishes identically, and since $h_{m_{n_k}} \le h_{n_k} < q_k$ and $r_{n_k} = 4 (k + 2)^3$, Theorem 2(1) yields
+
+\begin{equation}\label{eq:39}
+\begin{aligned}
+p_{X_P}(q_k) &\le (2 h_{m_{n_k}} + 1) + (6 r_{n_k} + 4) q_k + (3 q_k + 2 h_{n_k} + 1) \\
+  &\le \bigl(24 (k + 2)^3 + 12\bigr) q_k \le 36 (k + 2)^3 q_k.
+\end{aligned}
+\end{equation}
+Dividing by $f(q_k) \ge (k + 2)^4 q_k$ gives $0 \le p_{X_P}(q_k) / f(q_k) \le 36 / (k + 2) \to 0$ as $k \to \infty$.
+
+\emph{Zero topological entropy across all $q$.} Although $q_k$ is a sparse subsequence, $P$ obeys the universal growth bound $r_j = a_j \le j + 2$ and $m_s \ge \lfloor s / 2 \rfloor$ at \emph{every} stage. For any $q \ge 16$, let $t \ge 0$ be the unique index with $h_t < q \le h_{t+1}$, and set $n = 2 t + 1$. Then for every $s \ge n + 1 = 2 t + 2$, $m_s \ge \lfloor s / 2 \rfloor \ge t + 1$, so $Q_s = a_s h_{m_s} \ge 2 h_{t+1} > q$, and $h_{j+1} \le 8 (j + 2)^2 h_j$ implies $h_n \le (8 (n + 2)^2)^{t+1} h_t < (8 (n + 2)^2)^{t+1} q$. Since $2^t \le h_t < q$ gives $t \le 2 \log q$ and $n + 2 = 2 t + 3 \le q$, Theorem 2(1) yields $p_{X_P}(q) \le 16 (n + 2) (8 (n + 2)^2)^{t+1} q$, hence $\log p_{X_P}(q) \le 20 (\log q)^2$ and $q^{-1} \log p_{X_P}(q) \le 20 q^{-1} (\log q)^2 \to 0$. Thus $h_{\mathrm{top}}(X_P) = 0$.
+
+\end{proof}
+
+\section{Companion Universal Superlinear Lower Bound}
+
+In this section we give a self-contained proof of Theorem 6 (due to Ferenczi \cite{ref17} and Creutz \cite[Main Theorem B]{ref5}) using only elementary combinatorics on words and measure preservation.
+
+\subsection{Fine--Wilf periodicity and right-special return times}
+
+Say a finite word $w \in \{0, 1\}^{*}$ \emph{has period} $d \in \mathbb{N}$ if $w_{i+d} = w_i$ whenever $i + d < |w|$. For $|w| \ge 1$, let $\mathrm{per}(w) = \min\{d \ge 1 : w \text{ has period } d\}$ (so $1 \le \mathrm{per}(w) \le |w|$).
+
+\begin{lemma}[Fine--Wilf periodicity \cite{ref19} and cylinder overlap]\leavevmode
+\begin{enumerate}
+\item If $w$ has positive periods $d_1, d_2$ with $d_1 + d_2 \le |w|$, then $w$ has period $\gcd(d_1, d_2)$. In particular, whenever $m \ge 1$ satisfies $\mathrm{per}(w) + m \le |w|$ and $w$ has period $m$, we have $\mathrm{per}(w) \mid m$.
+\item Let $u \in \{0, 1\}^{*}$ have period $d \ge 1$, let $m \ge 1$ satisfy $d + m < |u|$, and let $z \in [u] \cap \sigma^{-m}([u])$. Then $\sigma^{j d} z \in [u]$ for every $j \ge 0$ with $j d \le m$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Induct strongly on $d_1 + d_2$. If $d_1 = d_2$ the claim is trivial; by symmetry assume $d_1 < d_2$ and check that $w$ has period $d_2 - d_1$: for $i + (d_2 - d_1) < |w|$, if $i + d_2 < |w|$ then $w_{i + d_2 - d_1} = w_{i + d_2} = w_i$, whereas if $i + d_2 \ge |w|$ then $i \ge d_1$ (as $d_1 + d_2 \le |w|$) and $w_{i + d_2 - d_1} = w_{(i - d_1) + d_2} = w_{i - d_1} = w_i$. Since $\gcd(d_1, d_2) = \gcd(d_1, d_2 - d_1)$ and $d_1 + (d_2 - d_1) = d_2 < d_1 + d_2$, the induction hypothesis applies. For the second assertion, $0 < \gcd(\mathrm{per}(w), m) \le \mathrm{per}(w)$ is a period of $w$, so equality holds by minimality of $\mathrm{per}(w)$.
+(2) For every $d \le k < m + |u|$, either $k < |u|$ (giving $z_k = u_k = u_{k-d} = z_{k-d}$) or $k \ge |u| > m + d$ (so $d \le k - m < |u|$, giving $z_k = u_{k-m} = u_{k-m-d} = z_{k-d}$). Induction on $j$ with $j d \le m$ yields $(\sigma^{j d} z)_i = z_{i + j d} = z_i = u_i$ for all $0 \le i < |u|$.
+
+\end{proof}
+
+For a binary subshift $X$ and $q \in \mathbb{N}$, let $\mathcal{L}_q(X) = \{w \in \mathcal{L}(X) : |w| = q\}$ and let $\mathrm{RS}_q(X) = \{w \in \mathcal{L}_q(X) : w 0 \in \mathcal{L}(X) \text{ and } w 1 \in \mathcal{L}(X)\}$ be the set of \emph{right-special} words of length $q$. Every $w \in \mathcal{L}_q(X)$ has either one or two right extensions in $\mathcal{L}_{q+1}(X)$, so $p_X(q + 1) = p_X(q) + |\mathrm{RS}_q(X)|$.
+
+\begin{lemma}[Good complexity scales, deterministic extension, and return-time nullity]
+Let $X$ be a binary subshift.
+\begin{enumerate}
+\item If $K \ge 1$ satisfies $\forall N,\, \exists M \ge N,\, p_X(M) < K M$, then for every $Q \ge 1$ there exists $q \ge Q$ with $|\mathrm{RS}_q(X)| \le 4 K$ and $p_X(q) \le 4 K q$.
+\item If $x, y \in X$ satisfy $x_{[0, q)} = y_{[0, q)}$ and $(\sigma^i x)_{[0, q)} \notin \mathrm{RS}_q(X)$ for all $0 \le i < m$, then $x_{[0, q+m)} = y_{[0, q+m)}$. Moreover, if $x \in X$ satisfies $(\sigma^i x)_{[0, q)} \notin \mathrm{RS}_q(X)$ for all $0 \le i \le p_X(q)$, then $(\sigma^m x)_{[0, q)} \notin \mathrm{RS}_q(X)$ for all $m \in \mathbb{N}$ and there exists $1 \le p \le p_X(q)$ such that $x_{n+p} = x_n$ for all $n \ge p_X(q)$.
+\item Let $\mu$ be a non-atomic $\sigma$-invariant Borel probability measure with $\mu(X) = 1$, and let $S_q = \bigcup_{w \in \mathrm{RS}_q(X)} [w]$. Then both $N_q^{-} = \{y \in X : \forall i \in \mathbb{N},\, \sigma^{-i} y \notin S_q\}$ and $E_q^{+} = \{z \in S_q : \forall t \ge 1,\, \sigma^t z \notin S_q\}$ have $\mu$-measure $0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Pick $M \ge 6 Q$ with $p_X(M) < K M$ and set $n = \lfloor M / 3 \rfloor \ge 2 Q \ge 2$, so $2 n \le M \le 3 n + 2 \le 4 n$. By telescoping, $\sum_{q=n}^{2n-1} |\mathrm{RS}_q(X)| = p_X(2 n) - p_X(n) \le p_X(M) < K M \le 4 K n$, so some $q \in [n, 2 n)$ satisfies $|\mathrm{RS}_q(X)| \le 4 K$ and $p_X(q) \le p_X(M) \le 4 K n \le 4 K q$.
+(2) The first assertion follows by induction on $m$: at step $m$, $w = (\sigma^m x)_{[0, q)} = (\sigma^m y)_{[0, q)} \notin \mathrm{RS}_q(X)$ admits a unique right extension in $\mathcal{L}_{q+1}(X)$, forcing $x_{q+m} = y_{q+m}$. For the second, by pigeonhole among the $p_X(q) + 1$ words $(\sigma^i x)_{[0, q)} \in \mathcal{L}_q(X)$ ($0 \le i \le p_X(q)$), pick $0 \le a < b \le p_X(q)$ with $(\sigma^a x)_{[0, q)} = (\sigma^b x)_{[0, q)}$ and set $p = b - a$. Strong induction on $t \in \mathbb{N}$ gives $(\sigma^{a+t} x)_{[0, q)} = (\sigma^{a+p+t} x)_{[0, q)} \notin \mathrm{RS}_q(X)$ (using the unique-extension step for equality, and transferring non-membership from $a + t \le p_X(q)$ when $t < p$ and from $t - p$ when $t \ge p$), whence $x_{n+p} = x_n$ for all $n \ge a$ and in particular $n \ge p_X(q)$.
+
+(3) Observe that $\sigma^{-m}(N_q^{-}) \subseteq N_q^{-}$ for all $m \ge 0$, forming a decreasing sequence of sets of equal measure $\mu(N_q^{-})$, so $\mu(N_q^{-}) = \mu\bigl(\bigcap_{m=0}^{\infty} \sigma^{-m}(N_q^{-})\bigr)$. Every $y$ in this intersection avoids $S_q$ along its \emph{entire} two-sided orbit $\{\sigma^k y : k \in \mathbb{Z}\}$. Applying (2) to $\sigma^{-m} y$ yields for each $m \in \mathbb{N}$ a period $p_m \in \{1, \dots, p_X(q)\}$ with $y_{k + p_m} = y_k$ for all $k \ge p_X(q) - m$; choosing a value $p \in \{1, \dots, p_X(q)\}$ achieved infinitely often gives $y_{k+p} = y_k$ for all $k \in \mathbb{Z}$. For each $p \ge 1$, $\{y : \forall k,\, y_{k+p} = y_k\}$ has cardinality at most $2^p$ (finite), hence $\mu$-measure $0$ by non-atomicity; thus $\mu(N_q^{-}) = 0$. Finally, the backward preimages $\{\sigma^n(E_q^{+}) : n \in \mathbb{N}\}$ (i.e., $(\sigma^{-1})^{-n}(E_q^{+})$) are pairwise disjoint (if $a < b$ and $\sigma^{-a} y, \sigma^{-b} y \in E_q^{+}$, then $\sigma^{b-a}(\sigma^{-b} y) = \sigma^{-a} y \in S_q$ with $b - a \ge 1$, a contradiction) and all have measure $\mu(E_q^{+})$, so $\sum_{n=0}^{\infty} \mu(E_q^{+}) \le 1$ forces $\mu(E_q^{+}) = 0$.
+
+\end{proof}
+
+\subsection{Short-period versus long-return dichotomy and proof of Theorem 6}
+
+\begin{proof}[Proof of Theorem 6]
+By Lemma 3.8(3), $\mu(\{x\}) = 0$ for every $x \in \{0, 1\}^{\mathbb{Z}}$. Suppose for contradiction that $p_X(q) / q \not\to \infty$. Then there exists an integer $K \ge 1$ such that for every $N \in \mathbb{N}$ there is $M \ge N$ with $p_X(M) < K M$. Fix the constants
+\begin{equation}\label{eq:40}
+N_{\mathrm{ch}} = (8 K + 1)^2, \qquad
+M_K = 1024\,K^2\,(8 K)^{N_{\mathrm{ch}}}, \qquad
+\eta = \frac{1}{32\,K\,M_K^2} > 0.
+\end{equation}
+For each $L \ge 1$ and $v \in \{0, 1\}^{2 L + 1}$, write $P_{L, v} = \{y \in \{0, 1\}^{\mathbb{Z}} : y_{[-L, L]} = v\}$. Because $\bigcap_{m=0}^{\infty} P_{m, x_{[-m, m]}} = \{x\}$ has $\mu$-measure $0$, for every $x$ there is $m_x \ge 1$ with $\mu(P_{m_x, x_{[-m_x, m_x]}}) < \eta / 2$; extracting a finite subcover of the compact space $\{0, 1\}^{\mathbb{Z}}$ and setting $L = 1 + \max m_x$ gives an integer $L \ge 1$ such that $\mu(P_{L, v}) < \eta / 2$ for every $v \in \{0, 1\}^{2 L + 1}$.
+
+We claim that for \emph{every} integer $n_0 \ge 1$, there exist an integer $t \ge n_0$ and a Borel set $C \subseteq \{0, 1\}^{\mathbb{Z}}$ with $\mu(C) \ge \eta$ such that
+
+\begin{equation}\label{eq:41}
+P_{L, v} \cap C \subseteq P_{L, v} \cap \sigma^{-t}(P_{L, v})
+  \qquad \text{for all } v \in \{0, 1\}^{2 L + 1}.
+\end{equation}
+Once (41) is proved, the contradiction is immediate: $\{P_{L, v} : v \in \{0, 1\}^{2 L + 1}\}$ is a finite measurable partition of $\{0, 1\}^{\mathbb{Z}}$, so as $t \to \infty$ strong mixing gives
+
+\[
+\begin{aligned}
+\sum_{v \in \{0, 1\}^{2L+1}} \mu\bigl(P_{L, v} \cap \sigma^{-t}(P_{L, v})\bigr)
+  &\longrightarrow \sum_{v \in \{0, 1\}^{2L+1}} \mu(P_{L, v})^2 \\
+  &\le \frac{\eta}{2} \sum_{v \in \{0, 1\}^{2L+1}} \mu(P_{L, v}) = \frac{\eta}{2} < \eta.
+\end{aligned}
+\]
+Choosing $n_0 \ge 1$ so that the left-hand side is strictly smaller than $\eta$ for all $t \ge n_0$ and applying (41) yields $\eta \le \mu(C) = \sum_v \mu(P_{L, v} \cap C) \le \sum_v \mu(P_{L, v} \cap \sigma^{-t} P_{L, v}) < \eta$, impossible.
+
+\emph{Verification of (41).} Fix $n_0 \ge 1$ and apply Lemma 7.2(1) with $Q = 512 K M_K (L + n_0 + 1)$ to obtain $q \ge Q$ with $|\mathrm{RS}_q(X)| \le 4 K$ and $p_X(q) \le 4 K q$. Set $S = \bigcup_{w \in \mathrm{RS}_q(X)} [w]$, for each pair $p = (w, b) \in \mathrm{RS}_q(X) \times \{0, 1\}$ set $B(p) = [w b]$, and let $\mathcal{R} = \{p \in \mathrm{RS}_q(X) \times \{0, 1\} : \exists x \in X \cap B(p),\, \exists t \ge 1,\, \sigma^t x \in S\}$; then $|\mathcal{R}| \le 8 K$. By Lemma 7.2(2) applied to $\sigma x$ and $\sigma y$, each $p \in \mathcal{R}$ has a \emph{uniform} least return time $\tau(p) \ge 1$ such that for all $x, y \in X \cap B(p)$: (i) $\sigma^{\tau(p)} x \in S$ and $\sigma^i x \notin S$ for $1 \le i < \tau(p)$; (ii) $x_{[0, q + \tau(p))} = y_{[0, q + \tau(p))}$; and (iii) $\tau(p) \le p_X(q) + 1 \le 4 K q + 1 \le 5 K q$.
+
+By Lemma 7.2(3), $\mathrm{Bad} = N_q^{-} \cup \bigcup_{i=0}^{\infty} \sigma^{i}(E_q^{+})$ is $\mu$-null, and every $y \in X \setminus \mathrm{Bad}$ has a least $i \ge 0$ with $z = \sigma^{-i} y \in S$; since $z \in (X \cap S) \setminus E_q^{+}$, the pair $p = (z_{[0, q)}, z_q)$ lies in $\mathcal{R}$ and $0 \le i < \tau(p)$, so $X \setminus \mathrm{Bad} \subseteq \bigcup_{p \in \mathcal{R}} \bigcup_{i=0}^{\tau(p)-1} \sigma^i(X \cap B(p))$. Hence $1 \le \sum_{p \in \mathcal{R}} \tau(p)\,\mu(X \cap B(p))$, so some $p_0 \in \mathcal{R}$ satisfies $\tau(p_0)\,\mu(X \cap B(p_0)) \ge (8 K)^{-1}$ and consequently $\mu(X \cap B(p_0)) \ge (40 K^2 q)^{-1} \ge (64 K^2 q)^{-1}$.
+
+Build a greedy return chain $(p_k, A_k, T_k)_{k \ge 0}$ with $A_0 = X \cap B(p_0)$, $T_0 = 0$, and $T_{k+1} = T_k + \tau(p_k)$: since $\sigma^{T_k + \tau(p_k)}(A_k) \setminus E_q^{+} \subseteq \bigcup_{p' \in \mathcal{R}} (X \cap B(p'))$ and $|\mathcal{R}| \le 8 K$, we choose $p_{k+1} \in \mathcal{R}$ so that $A_{k+1} = A_k \cap \sigma^{-(T_k + \tau(p_k))} B(p_{k+1})$ satisfies $\mu(A_{k+1}) \ge \mu(A_k) / (8 K)$. Thus for all $0 \le k \le N_{\mathrm{ch}}$,
+
+\begin{equation}\label{eq:42}
+\mu(A_k) \ge \frac{\mu(X \cap B(p_0))}{(8 K)^k}
+  \ge \frac{1}{64 K^2 (8 K)^{N_{\mathrm{ch}}} q} = \frac{16}{M_K q},
+\end{equation}
+with $A_k \subseteq A_j \subseteq X \cap \sigma^{-T_j} B(p_j)$ for all $0 \le j \le k$. Call a pair $p = (w, b) \in \mathcal{R}$ \emph{short-periodic} if $d = \mathrm{per}(w) \le q / (16 M_K)$ and $w_{q - d} = b$ (equivalently, $w b$ also has period $d$).
+
+\emph{Case B (some $p_k$ with $0 \le k < N_{\mathrm{ch}}$ is short-periodic).} Let $j$ be the \emph{least} such index, write $p_j = (w, b)$ and $d = \mathrm{per}(w) \in [1, q / (16 M_K)]$ (so $16 d \le q$), and set $s = \lfloor n_0 / d \rfloor + 1$ and $t = s d \in [n_0, n_0 + d]$. Set $I = [L, \lfloor q / 4 \rfloor)$, so $|I| \ge q / 8$. For every $i \in I$ and every $y$ with $z = \sigma^{-i} y \in [w]$, and every $|u| \le L$, both $i + u \in [0, q)$ and $i + u + s d < q / 4 + L + n_0 + d < q$, so $y_u = w_{i+u} = w_{i+u+sd} = (\sigma^t y)_u$ by $d$-periodicity of $w$; hence (41) holds automatically for any $C = \bigcup_{i \in I} (\sigma^{-i})^{-1}(Z)$ with $Z \subseteq B(p_j)$. There are three subcases:
+
+\begin{itemize}
+\item \emph{Subcase B1 ($j = 0$ and $\tau(p_0) \le d$):} Then $d\,\mu(X \cap B(p_0)) \ge \tau(p_0)\,\mu(X \cap B(p_0)) \ge (8 K)^{-1}$. Set $C = \bigcup_{i \in I} (\sigma^{-i})^{-1}(X \cap B(p_0))$. For any point $y$, if $i_0 < i$ both lie in $F_y = \{i \in I : \sigma^{-i} y \in X \cap B(p_0)\}$, then $\sigma^{i - i_0}(\sigma^{-i} y) = \sigma^{-i_0} y$ with both in $[w]$ and $d + (i - i_0) < q$, so $d \mid (i - i_0)$ by Lemma 7.1(1). Thus $|F_y| \le \lfloor q / (4 d) \rfloor + 1 \le q / (2 d)$, so integrating $\sum_{i \in I} \mathbf{1}_{(\sigma^{-i})^{-1}(X \cap B(p_0))} \le \frac{q}{2 d} \mathbf{1}_C$ yields $\mu(C) \ge \frac{2 d}{q} |I|\,\mu(X \cap B(p_0)) \ge \frac{d}{4}\,\mu(X \cap B(p_0)) \ge (32 K)^{-1} \ge \eta$.
+\item \emph{Subcase B2a ($j = 0$ and $d < \tau(p_0)$):} Set $Z = (X \cap B(p_0)) \setminus \sigma^{-d} B(p_0)$. Because $1 \le d < \tau(p_0)$ and $B(p_0) \subseteq S$, every $x \in X \cap B(p_0)$ has $\sigma^d x \notin B(p_0)$, so $Z = X \cap B(p_0)$ and $\mu(Z) \ge 16 / (M_K q)$. The sets $\{(\sigma^{-i})^{-1}(Z) : i \in I\}$ are \emph{pairwise disjoint}: if $i_1 < i_2$ in $I$ and $z_1 = \sigma^{-i_1} y, z_2 = \sigma^{-i_2} y \in Z$, then $z_1 = \sigma^{i_2 - i_1} z_2$, Lemma 7.1(1) gives $i_2 - i_1 = r d$ with $r \ge 1$, and Lemma 7.1(2) on $u = w b$ (at $j = 1$) gives $\sigma^d z_2 \in B(p_0)$, contradicting $z_2 \in Z$. Thus $\mu(C) = |I|\,\mu(Z) \ge (q / 8) \cdot 16 / (M_K q) = 2 / M_K \ge \eta$.
+\item \emph{Subcase B2b ($j \ge 1$):} Set $Z = (X \cap B(p_j)) \setminus (\sigma^{-d})^{-1} B(p_j)$. We claim $A_j \subseteq \sigma^{-T_j}(Z)$: take $y \in A_j$, let $x = \sigma^{T_{j-1}} y \in X \cap B(p_{j-1})$ and $\tau' = \tau(p_{j-1})$, so $z = \sigma^{T_j} y = \sigma^{\tau'} x \in X \cap B(p_j)$, and suppose $z' = \sigma^{-d} z \in B(p_j)$. If $d < \tau'$, then $z' = \sigma^{\tau' - d} x \in B(p_j) \subseteq S$ with $1 \le \tau' - d < \tau'$, contradicting minimality of $\tau'$; if $d = \tau'$, then $z' = x \in B(p_j) \cap B(p_{j-1})$, forcing $p_{j-1} = p_j$ and contradicting minimality of $j$; if $\tau' < d$, then $z' \in B(p_j)$ and $\sigma^d z' = z \in B(p_j)$ overlap by $q + 1 - d > d$, so the entire block $z'_{[0, q + d]}$ has period $d$, which contains $x_{[0, q]} = z'_{[d - \tau', q + d - \tau']} = w' b'$ ($p_{j-1} = (w', b')$). Hence $w' b'$ has period $d$, so $d' = \mathrm{per}(w') \le d \le q / (16 M_K)$, $d' \mid d$ by Lemma 7.1(1), and $b' = w'_{q - d} = w'_{q - d'}$, making $p_{j-1}$ short-periodic---again contradicting minimality of $j$. Thus $\mu(Z) \ge \mu(A_j) \ge 16 / (M_K q)$ by (42). Applying Lemma 7.1(1) and (2) (at $j = r - 1$) shows that $\{(\sigma^{-i})^{-1}(Z) : i \in I\}$ are pairwise disjoint, giving $\mu(C) = |I|\,\mu(Z) \ge 2 / M_K \ge \eta$.
+\end{itemize}
+\emph{Case A (no $p_k$ with $0 \le k < N_{\mathrm{ch}}$ is short-periodic).} Partition $[0, N_{\mathrm{ch}})$ into $8 K + 1$ consecutive blocks of length $8 K + 1$. Within each block $m \in \{0, \dots, 8 K\}$, since $|\mathcal{R}| \le 8 K$, pigeonhole yields $j_1 < j_2$ in the $m$-th block with $p_{j_1} = p_{j_2}$ and cycle sum $t_c = \sum_{u = j_1}^{j_2 - 1} \tau(p_u) \ge 1$. Picking $y_0 \in A_{j_2}$ (nonempty by (42)), $x_0 = \sigma^{T_{j_1}} y_0$ lies in $B(p_{j_1}) \cap \sigma^{-t_c} B(p_{j_1})$. If $t_c \le q / (16 M_K)$, then $w$ ($p_{j_1} = (w, b)$) would have period $t_c$, hence $d = \mathrm{per}(w) \le t_c \le q / (16 M_K)$, $d \mid t_c$ by Lemma 7.1(1), and $b = (x_0)_q = (\sigma^{t_c} x_0)_{q - t_c} = w_{q - t_c} = w_{q - d}$, making $p_{j_1}$ short-periodic, a contradiction. Thus $t_c > q / (16 M_K)$, so $16 M_K t_c > q$; since $j_2 - j_1 \le 8 K$, some $u_m \in [j_1, j_2)$ satisfies $8 K \tau(p_{u_m}) \ge t_c$, hence $128 K M_K \tau(p_{u_m}) > q$. By a second pigeonhole among the $8 K + 1$ indices $u_0 < u_1 < \dots < u_{8K} < N_{\mathrm{ch}}$, choose $a < b$ with $p_{u_a} = p_{u_b}$. Set $u_1 = u_a$, $u_2 = u_b$, $\tau_u = \tau(p_{u_1})$, and $t = T_{u_2} - T_{u_1} \ge \tau_u$. From $128 K M_K \tau_u > q \ge 512 K M_K (L + n_0 + 1)$ we get $\tau_u \ge 4 (L + n_0 + 1)$, hence $t \ge n_0$ and $\tau_u - 2 L \ge \tau_u / 2 \ge q / (256 K M_K)$. Set $D = X \cap B(p_{u_1}) \cap \sigma^{-t} B(p_{u_1})$; then $A_{u_2} \subseteq \sigma^{-T_{u_1}}(D)$ gives $\mu(D) \ge 16 / (M_K q)$, and the sets $\{(\sigma^{-i})^{-1}(D) : L \le i < \tau_u - L\}$ are pairwise disjoint (as $\tau_u$ is the least return time from $X \cap B(p_{u_1})$ to $S \supseteq B(p_{u_1})$). Thus $C = \bigcup_{i = L}^{\tau_u - L - 1} (\sigma^{-i})^{-1}(D)$ has measure
+
+\[
+\mu(C) = (\tau_u - 2 L)\,\mu(D)
+  \ge \frac{q}{256 K M_K} \cdot \frac{16}{M_K q} = \frac{1}{16 K M_K^2} = 2 \eta > \eta,
+\]
+and for every $y \in (\sigma^{-i})^{-1}(D)$ ($L \le i < \tau_u - L$), both $z = \sigma^{-i} y$ and $\sigma^t z$ lie in $X \cap B(p_{u_1})$, so deterministic extension gives $z_{[0, q + \tau_u)} = (\sigma^t z)_{[0, q + \tau_u)}$ and therefore $y_{[-L, L]} = (\sigma^t y)_{[-L, L]}$, proving (41).
+
+For the minimal corollary, if $X$ is minimal with $|X| \ge 2$ and $\mu(X) = 1$, then for every $x \in \{0, 1\}^{\mathbb{Z}}$ there exists $y \in X \setminus \{x\}$, so the open set $\{x\}^c$ meets $X$ and has $\mu(\{x\}^c) > 0$ by Lemma 3.8(4), giving $\mu(\{x\}) = 1 - \mu(\{x\}^c) < 1$.
+
+\end{proof}
+
+\section{Formal Verification and Open Questions}
+
+\subsection{Overview of the Lean 4 formalization}
+
+All definitions, auxiliary lemmas, and Theorems 1--6 (together with their combined intrinsic resolution statement \texttt{mathoverflow\_\allowbreak{}422596}) are formally verified in the single self-contained Lean 4 module \texttt{Mathoverflow422596.\allowbreak{}lean} inside namespace \texttt{Mathoverflow422596}, building on the standard Mathlib measure-theory, real-analysis, and computability libraries without custom axioms, unproved assertions, or metaprogramming shortcuts; every exported theorem depends solely on the three foundational axioms \texttt{propext}, \texttt{Classical.\allowbreak{}choice}, and \texttt{Quot.\allowbreak{}sound}. Two-sided binary configurations are represented directly as functions $\mathbb{Z} \to \mathrm{Bool}$, with \texttt{wordComplexity} counting length-$q$ elements of \texttt{subshiftLanguage} via \texttt{Set.\allowbreak{}ncard}, \texttt{HasZeroTopologicalEntropy} asserting $(\log p_X(q)) / q \to 0$, \texttt{IsStronglyMixingMeasure} asserting (1) for all measurable sets under \texttt{shift}, and \texttt{canonicalDecide\_\allowbreak{}primrec\_\allowbreak{}and\_\allowbreak{}computable} establishing both \texttt{Primrec} and \texttt{Computable} for \texttt{canonicalDecide} using the standard Mathlib computability predicates on \texttt{List Bool}. Table 3 maps the principal formal definitions and all seventeen exported theorems in ascending line order.
+
+\begin{table}[htbp]
+\centering
+\caption{Principal Lean declarations with source line anchors and roles in this paper.}
+\label{tab:lean}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.58\textwidth}>{\raggedright\arraybackslash}p{0.39\textwidth}@{}}
+\toprule
+Declaration in \texttt{Mathoverflow422596.lean} & Role in paper \\
+\midrule
+\texttt{StaircaseSchedule} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L123}) & Schedule $(m, r, a)$ (Section 1.3) \\
+\texttt{assembleDualStep} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L143}) & Dual-block step (2)--(3) \\
+\texttt{AdmissibleSchedule} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L188}) & Admissibility conditions (5) \\
+\texttt{dualBlockSubshift} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L210}) & Subshift $X_P$ (4) \\
+\texttt{canonicalSchedule} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L245}) & Canonical schedule $P_{*}$ (7)--(8) \\
+\texttt{canonicalSubshift} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L252}) & Explicit subshift $X_{*}$ (Theorem 3) \\
+\texttt{canonicalDecide} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L260}) & Language decider $\mathrm{Dec}_{*}$ \\
+\texttt{isWeaklyMixing\_\allowbreak{}of\_\allowbreak{}isStronglyMixing} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L4695}) & Lemma 3.8(1) \\
+\texttt{isTotallyErgodic\_\allowbreak{}of\_\allowbreak{}isStronglyMixing} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L4740}) & Lemma 3.8(2) \\
+\texttt{measure\_\allowbreak{}pos\_\allowbreak{}of\_\allowbreak{}isMinimalSubshift} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L4784}) & Lemma 3.8(4), full support \\
+\texttt{isTopologicallyMixing\_\allowbreak{}of\_\allowbreak{}minimal\_\allowbreak{}stronglyMixing} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L4800}) & Lemma 3.8(4), top. mixing \\
+\texttt{noAtoms\_\allowbreak{}of\_\allowbreak{}stronglyMixing} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L4833}) & Lemma 3.8(3), atomlessness \\
+\texttt{dualBlockSubshift\_\allowbreak{}strictlyErgodic\_\allowbreak{}and\_\allowbreak{}mixing} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L4881}) & Theorem 1 \\
+\texttt{dualBlockSubshift\_\allowbreak{}wordComplexity\_\allowbreak{}le} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L5364}) & Theorem 2(1), bound (6) \\
+\texttt{dualBlockSubshift\_\allowbreak{}language\_\allowbreak{}eq\_\allowbreak{}stage} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L5552}) & Theorem 2(2), $B_{2n+3}$ stabilization \\
+\texttt{canonicalDecide\_\allowbreak{}iff} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L6539}) & Theorem 3(4), soundness \\
+\texttt{canonicalDecide\_\allowbreak{}primrec\_\allowbreak{}and\_\allowbreak{}computable} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L6723}) & Theorem 3(4), \texttt{Primrec} and \texttt{Computable} \\
+\texttt{canonicalSubshift\_\allowbreak{}main} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L6785}) & Theorem 3 (complete) \\
+\texttt{exists\_\allowbreak{}minimal\_\allowbreak{}stronglyMixing\_\allowbreak{}of\_\allowbreak{}factorial\_\allowbreak{}summable} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L6999}) & Theorem 4(1) \\
+\texttt{exists\_\allowbreak{}minimal\_\allowbreak{}stronglyMixing\_\allowbreak{}of\_\allowbreak{}summable\_\allowbreak{}inv} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L7495}) & Theorem 4(2) \\
+\texttt{exists\_\allowbreak{}minimal\_\allowbreak{}stronglyMixing\_\allowbreak{}subsequence\_\allowbreak{}arbitrary\_\allowbreak{}superlinear} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L7692}) & Theorem 5 \\
+\texttt{wordComplexity\_\allowbreak{}superlinear\_\allowbreak{}of\_\allowbreak{}stronglyMixing} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L9089}) & Theorem 6 (general) \\
+\texttt{wordComplexity\_\allowbreak{}superlinear\_\allowbreak{}of\_\allowbreak{}minimal\_\allowbreak{}stronglyMixing} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L9162}) & Theorem 6 (minimal corollary) \\
+\texttt{mathoverflow\_\allowbreak{}422596} (\texttt{Mathoverflow422596.\allowbreak{}lean\#L9203}) & Combined four-part resolution \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Remaining open problem}
+
+Theorems 3--6 determine the smallest possible word complexity of minimal and measure-theoretically strongly mixing $\mathbb{Z}$-subshifts up to a single logarithmic factor for full-sequence bounds and all the way down to the exact superlinear barrier $p_X(q) / q \to \infty$ along infinite subsequences. In the elevated-staircase regime $C_n = \varepsilon_n h_n$, finite total measure requires $\sum_{n=0}^{\infty} \varepsilon_n < \infty$, while keeping $Q_n \asymp \varepsilon_n h_n$ below $q \in (Q_n, Q_{n+1}]$ forces the lower bound $p_{X_P}(q) / q \gtrsim h_n / Q_n \asymp 1 / \varepsilon_n$, which coupled with $h_{n+1} \ge r_n h_n$ (so $h_n$ grows at least factorially) accounts for the factorial-summable threshold $\sum_{n=0}^{\infty} n! / f(n!) < \infty$ of Theorem 4(1) and the rate $O(q (\log q) (\log \log \log q)^2)$ of Theorem 3. Determining whether every arbitrarily slow superlinear rate $f(q) / q \to \infty$ (such as $f(q) = q \log \log q$, achieved non-minimally via quasi-staircases by Creutz \cite{ref5}) can be achieved uniformly for \emph{all} $q$ by a topologically minimal measure-theoretically strongly mixing $\mathbb{Z}$-subshift---for instance by hybridizing dual-block single-transition spacers with a quasi-staircase cutting scheme---remains open.
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{ref1}
+T. M. Adams, \emph{Smorodinsky's conjecture on rank-one mixing}, Proc. Amer. Math. Soc. \textbf{126} (1998), no. 3, 739--744. \url{https://doi.org/10.1090/S0002-9939-98-04082-9}.
+
+\bibitem{ref2}
+T. Adams, S. Ferenczi, and K. Petersen, \emph{Constructive symbolic presentations of rank one measure-preserving systems}, Colloq. Math. \textbf{150} (2017), no. 2, 243--255. \url{https://doi.org/10.4064/cm7124-3-2017}.
+
+\bibitem{ref3}
+F. Arbul\'{u} and F. Durand, \emph{Dynamical properties of minimal Ferenczi subshifts}, Ergodic Theory Dynam. Systems \textbf{43} (2023), no. 12, 3923--3970. \url{https://doi.org/10.1017/etds.2023.7}.
+
+\bibitem{ref4}
+D. Creutz, \emph{Word complexity of (measure-theoretically) weakly mixing rank-one subshifts}, Ergodic Theory Dynam. Systems \textbf{44} (2024), no. 5, 1330--1366. \url{https://doi.org/10.1017/etds.2023.47}.
+
+\bibitem{ref5}
+D. Creutz, \emph{Measure-theoretically mixing subshifts of minimal word complexity}, Trans. Amer. Math. Soc. \textbf{379} (2026), no. 9, 6393--6446. \url{https://doi.org/10.1090/tran/9634}.
+
+\bibitem{ref6}
+D. Creutz, \emph{Word complexity cutoffs for mixing properties of subshifts}, preprint (2026), arXiv:2611.19805. \url{https://doi.org/10.48550/arXiv.2611.19805}.
+
+\bibitem{ref7}
+D. Creutz and R. Pavlov, \emph{Low complexity subshifts have discrete spectrum}, Forum Math. Sigma \textbf{11} (2023), e96. \url{https://doi.org/10.1017/fms.2023.95}.
+
+\bibitem{ref8}
+D. Creutz and R. Pavlov, \emph{On minimal subshifts of linear word complexity with slope less than 3/2}, preprint (2023), arXiv:2308.14901. \url{https://doi.org/10.48550/arXiv.2308.14901}.
+
+\bibitem{ref9}
+D. Creutz, R. Pavlov, and S. Rodock, \emph{Measure-theoretically mixing subshifts with low complexity}, Ergodic Theory Dynam. Systems \textbf{43} (2023), no. 7, 2293--2316. \url{https://doi.org/10.1017/etds.2022.42}.
+
+\bibitem{ref10}
+D. Creutz and C. E. Silva, \emph{Mixing on a class of rank-one transformations}, Ergodic Theory Dynam. Systems \textbf{24} (2004), no. 2, 407--440. \url{https://doi.org/10.1017/S0143385703000464}.
+
+\bibitem{ref11}
+D. Creutz and C. E. Silva, \emph{Mixing on rank-one transformations}, Studia Math. \textbf{199} (2010), no. 1, 43--72. \url{https://doi.org/10.4064/sm199-1-4}.
+
+\bibitem{ref12}
+V. Cyr and B. Kra, \emph{Realizing ergodic properties in zero entropy subshifts}, Israel J. Math. \textbf{240} (2020), no. 1, 119--148. \url{https://doi.org/10.1007/s11856-020-2055-3}.
+
+\bibitem{ref13}
+A. I. Danilenko, \emph{Actions of finite rank: weak rational ergodicity and partial rigidity}, Ergodic Theory Dynam. Systems \textbf{36} (2016), no. 7, 2138--2171. \url{https://doi.org/10.1017/etds.2015.5}.
+
+\bibitem{ref14}
+F. M. Dekking and M. Keane, \emph{Mixing properties of substitutions}, Z. Wahrsch. Verw. Gebiete \textbf{42} (1978), no. 1, 23--33. \url{https://doi.org/10.1007/BF00534205}.
+
+\bibitem{ref15}
+S. Donoso, F. Durand, A. Maass, and S. Petite, \emph{On automorphism groups of low complexity subshifts}, Ergodic Theory Dynam. Systems \textbf{36} (2016), no. 1, 64--95. \url{https://doi.org/10.1017/etds.2015.70}.
+
+\bibitem{ref16}
+S. Donoso, A. Maass, and T. Radi\'{c}, \emph{On partial rigidity of $\mathcal{S}$-adic subshifts}, Ergodic Theory Dynam. Systems \textbf{45} (2025), no. 9, 2724--2764. \url{https://doi.org/10.1017/etds.2025.4}.
+
+\bibitem{ref17}
+S. Ferenczi, \emph{Rank and symbolic complexity}, Ergodic Theory Dynam. Systems \textbf{16} (1996), no. 4, 663--682. \url{https://doi.org/10.1017/S0143385700009032}.
+
+\bibitem{ref18}
+S. Ferenczi, \emph{Systems of finite rank}, Colloq. Math. \textbf{73} (1997), no. 1, 35--65. \url{https://doi.org/10.4064/cm-73-1-35-65}.
+
+\bibitem{ref19}
+N. J. Fine and H. S. Wilf, \emph{Uniqueness theorems for periodic functions}, Proc. Amer. Math. Soc. \textbf{16} (1965), no. 1, 109--114. \url{https://doi.org/10.1090/S0002-9939-1965-0174934-9}.
+
+\bibitem{ref20}
+S. Gao and R. Li, \emph{Subshifts of finite symbolic rank}, Ergodic Theory Dynam. Systems \textbf{45} (2025), no. 3, 807--848. \url{https://doi.org/10.1017/etds.2024.45}.
+
+\bibitem{ref21}
+S. Gao and C. Ziegler, \emph{Topological mixing properties of rank-one subshifts}, Trans. London Math. Soc. \textbf{6} (2019), no. 1, 1--21. \url{https://doi.org/10.1112/tlm3.12016}.
+
+\bibitem{ref22}
+F. Hahn and Y. Katznelson, \emph{On the entropy of uniquely ergodic transformations}, Trans. Amer. Math. Soc. \textbf{126} (1967), no. 2, 335--360. \url{https://doi.org/10.1090/S0002-9947-1967-0207959-1}.
+
+\bibitem{ref23}
+B. Host, \emph{Mixing of all orders and pairwise independent joinings of systems with singular spectrum}, Israel J. Math. \textbf{76} (1991), no. 3, 289--298. \url{https://doi.org/10.1007/BF02773866}.
+
+\bibitem{ref24}
+R. I. Jewett, \emph{The prevalence of uniquely ergodic systems}, J. Math. Mech. \textbf{19} (1970), no. 8, 717--729. \url{https://doi.org/10.1512/iumj.1970.19.19058}.
+
+\bibitem{ref25}
+S. A. Kalikow, \emph{Twofold mixing implies threefold mixing for rank one transformations}, Ergodic Theory Dynam. Systems \textbf{4} (1984), no. 2, 237--259. \url{https://doi.org/10.1017/S014338570000242X}.
+
+\bibitem{ref26}
+W. Krieger, \emph{On unique ergodicity}, in Proceedings of the Sixth Berkeley Symposium on Mathematical Statistics and Probability (Univ. California, Berkeley, CA, 1970/1971), vol. II, Univ. California Press, Berkeley, CA, 1972, pp. 327--346. \url{https://doi.org/10.1525/9780520423671-022}.
+
+\bibitem{ref27}
+E. Lehrer, \emph{Topological mixing and uniquely ergodic systems}, Israel J. Math. \textbf{57} (1987), no. 2, 239--255. \url{https://doi.org/10.1007/BF02772176}.
+
+\bibitem{ref28}
+M. Morse and G. A. Hedlund, \emph{Symbolic dynamics}, Amer. J. Math. \textbf{60} (1938), no. 4, 815--866. \url{https://doi.org/10.2307/2371264}.
+
+\bibitem{ref29}
+S. Mozes, \emph{Mixing of all orders of Lie groups actions}, Invent. Math. \textbf{107} (1992), no. 1, 235--241. \url{https://doi.org/10.1007/BF01231889}.
+
+\bibitem{ref30}
+L. Olivier, \emph{Remarques sur les s\'{e}ries infinies et leur convergence}, J. Reine Angew. Math. \textbf{2} (1827), 31--44. \url{https://doi.org/10.1515/crll.1827.2.31}.
+
+\bibitem{ref31}
+Ronnie Pavlov, \emph{Construction of minimal zero entropy measure-theoretically strong mixing subshift?}, MathOverflow question 422596, May 15, 2022. \url{https://mathoverflow.net/questions/422596}.
+
+\bibitem{ref32}
+K. E. Petersen, \emph{A topologically strongly mixing symbolic minimal set}, Trans. Amer. Math. Soc. \textbf{148} (1970), no. 2, 603--612. \url{https://doi.org/10.1090/S0002-9947-1970-0259884-8}.
+
+\bibitem{ref33}
+T. Radi\'{c}, \emph{Multiple partial rigidity rates in low complexity subshifts}, preprint (2024), arXiv:2412.08884. \url{https://doi.org/10.48550/arXiv.2412.08884}.
+
+\bibitem{ref34}
+V. V. Ryzhikov, \emph{Joinings, intertwining operators, factors, and mixing properties of dynamical systems}, Russian Acad. Sci. Izv. Math. \textbf{42} (1994), no. 1, 91--114. \url{https://doi.org/10.1070/IM1994v042n01ABEH001535}.
+
+\end{thebibliography}
+
+\end{document}

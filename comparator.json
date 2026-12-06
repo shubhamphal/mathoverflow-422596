@@ -1,0 +1,29 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow422596.isWeaklyMixing_of_isStronglyMixing",
+    "Mathoverflow422596.isTotallyErgodic_of_isStronglyMixing",
+    "Mathoverflow422596.measure_pos_of_isMinimalSubshift",
+    "Mathoverflow422596.isTopologicallyMixing_of_minimal_stronglyMixing",
+    "Mathoverflow422596.noAtoms_of_stronglyMixing",
+    "Mathoverflow422596.dualBlockSubshift_strictlyErgodic_and_mixing",
+    "Mathoverflow422596.dualBlockSubshift_wordComplexity_le",
+    "Mathoverflow422596.dualBlockSubshift_language_eq_stage",
+    "Mathoverflow422596.canonicalDecide_iff",
+    "Mathoverflow422596.canonicalDecide_primrec_and_computable",
+    "Mathoverflow422596.canonicalSubshift_main",
+    "Mathoverflow422596.exists_minimal_stronglyMixing_of_factorial_summable",
+    "Mathoverflow422596.exists_minimal_stronglyMixing_of_summable_inv",
+    "Mathoverflow422596.exists_minimal_stronglyMixing_subsequence_arbitrary_superlinear",
+    "Mathoverflow422596.wordComplexity_superlinear_of_stronglyMixing",
+    "Mathoverflow422596.wordComplexity_superlinear_of_minimal_stronglyMixing",
+    "Mathoverflow422596.mathoverflow_422596"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

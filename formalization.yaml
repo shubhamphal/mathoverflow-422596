@@ -1,0 +1,211 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Minimal Zero-Entropy Measure-Theoretically Strongly Mixing Subshifts of Near-Linear Word Complexity (MathOverflow 422596)"
+  description: >-
+    Unconditional Lean 4 resolution of MathOverflow question 422596
+    ("Construction of minimal zero entropy measure-theoretically strong mixing
+    subshift?", posed on May 15, 2022 by Ronnie Pavlov), accompanied by the AMS
+    LaTeX paper in paper/mathoverflow_422596.tex. We introduce the explicit
+    dual-block minimal elevated staircase scheme dualBlockSubshift P on
+    Int -> Bool, propagating coupled block pairs (B_n, B'_n) of lengths h_n and
+    h_n + 1 linked by single-transition spacers
+    S_{n, j} = B_{m_n}^{2 a_n - j} ++ (B'_{m_n})^{a_n + j} of exact unit-step
+    lengths C_n + j. We prove: (1) for every admissible schedule P, the binary
+    subshift dualBlockSubshift P is uncountable, uniformly recurrent,
+    topologically minimal, uniquely ergodic (strictly ergodic), topologically
+    strongly and weakly mixing, and measure-theoretically strongly mixing,
+    weakly mixing, totally ergodic, non-atomic, and fully supported with
+    respect to its unique shift-invariant Borel probability measure, with an
+    explicit linear-in-q word-complexity bound and exact finite-stage language
+    stabilization at dualBlockA P (2 n + 3); (2) a single explicit
+    parameter-free binary subshift canonicalSubshift achieves all of these
+    properties simultaneously with zero topological entropy, primitive
+    recursive and Turing computable language decision procedure
+    canonicalDecide, and word complexity
+    p(q) <= C q (log q) (log (log (log q)))^2 for all q >= 16 (hence
+    sum 1 / p(q) = +infty and p(q) = o(q (log q) (log (log q))^eps) for every
+    eps > 0); (3) for every eventually positive f with f(q) / q eventually
+    nondecreasing and sum n! / f(n!) < infty (in particular whenever
+    sum 1 / f(q) < infty), an admissible dual-block subshift realizes
+    p_X(q) = o(f(q)), and for every arbitrary superlinear f(q) / q -> +infty
+    (without monotonicity or summability), an admissible dual-block subshift
+    realizes p_X(q_k) = o(f(q_k)) along a strictly increasing sequence; and
+    (4) as a self-contained formalized companion (following Ferenczi 1996 and
+    Creutz 2026), every binary subshift carrying a non-Dirac shift-invariant
+    strongly mixing Borel probability measure has p_X(q) / q -> +infty.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+  license: "Apache-2.0"
+  homepage: "https://github.com/shubhamphal/mathoverflow-422596"
+
+classification:
+  arxiv: ["math.DS"]
+  msc2020: ["28D05", "37A25", "37B05", "37B10", "37B40", "68R15"]
+
+sources:
+  - title: "Minimal Zero-Entropy Measure-Theoretically Strongly Mixing Subshifts of Near-Linear Word Complexity"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_422596.tex"
+    relationship: "other"
+    note: "Original explicit dual-block minimal elevated staircase resolution of MathOverflow 422596 constructing uncountable strictly ergodic topologically and measure-theoretically strongly mixing zero-entropy binary subshifts of near-linear word complexity -- including a single parameter-free primitive recursively decidable subshift with p(q) = O(q log q (log log log q)^2) and sum 1 / p(q) = +infty, the factorial-summable and summable-reciprocal o(f(q)) realization envelopes, arbitrary superlinear subsequence realization, and a self-contained companion formalization of the universal superlinear lower bound p_X(q) / q -> +infty -- formalized in Lean 4 with companion AMS LaTeX paper (paper/mathoverflow_422596.tex, paper/mathoverflow_422596.pdf)."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Construction of minimal zero entropy measure-theoretically strong mixing subshift?"
+    contributors:
+      - name: "Ronnie Pavlov"
+        role: "problem-proposer"
+    id: "https://mathoverflow.net/questions/422596"
+    type: "web post"
+    location: "https://mathoverflow.net/questions/422596"
+    relationship: "background"
+    note: "MathOverflow question 422596 (posed May 15, 2022 by Ronnie Pavlov), asking for an explicit construction of a minimal zero-entropy measure-theoretically strongly mixing Z-subshift (beyond abstract Jewett-Krieger realization) and investigating the smallest possible word complexity of such subshifts."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+  - title: "Smorodinsky's conjecture on rank-one mixing"
+    authors:
+      - "T. M. Adams"
+    type: "paper"
+    location: "Proceedings of the American Mathematical Society 126 (1998), no. 3, 739-744 (doi:10.1090/S0002-9939-98-04082-9)"
+    relationship: "background"
+    note: "Proves strong mixing of staircase rank-one transformations under quadratic cut flatness, extended to non-minimal elevated and quasi-staircase subshifts by Creutz-Silva (2004, doi:10.1017/S0143385703000464; 2010, doi:10.4064/sm199-1-4), Creutz-Pavlov-Rodock (2023, doi:10.1017/etds.2022.42), and Creutz (2026, doi:10.1090/tran/9634)."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Measure-theoretically mixing subshifts with low complexity"
+    authors:
+      - "D. Creutz"
+      - "R. Pavlov"
+      - "S. Rodock"
+    type: "paper"
+    location: "Ergodic Theory and Dynamical Systems 43 (2023), no. 7, 2293-2316 (doi:10.1017/etds.2022.42)"
+    relationship: "background"
+    note: "Constructs non-minimal measure-theoretically mixing subshifts of near-linear complexity via elevated staircases with constant spacers, alongside Ferenczi (1996, doi:10.1017/S0143385700009032) and Creutz (2026, doi:10.1090/tran/9634) for the universal superlinear lower bound on mixing subshifts and Jewett (1970, doi:10.1512/iumj.1970.19.19058), Krieger (1972, doi:10.1525/9780520423671-022), and Lehrer (1987, doi:10.1007/BF02772176) for abstract strictly ergodic and topologically mixing models."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing symbolic-dynamical and ergodic-theoretic proof construction, Lean 4 formalization, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 6 hours end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from MathOverflow question 422596; formalized from first principles over Mathlib without sorry, decide tactic, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents designed the dual-block minimal elevated staircase construction and the explicit primitive recursive canonical schedule, proved strict ergodicity, Adams elevated-staircase strong mixing, near-linear complexity envelopes, arbitrary superlinear subsequence realization, and the companion superlinear lower bound, wrote Mathoverflow422596.lean, and prepared paper/mathoverflow_422596.tex."
+
+fidelity:
+  divergences: >-
+    None. Two-sided binary subshifts X subset Int -> Bool are formalized
+    directly in the product topology and product Borel sigma-algebra over
+    Mathlib MeasureTheory.Measure, MeasureTheory.IsProbabilityMeasure,
+    MeasureTheory.MeasurePreserving, Real.log, Summable, Filter.Tendsto,
+    Primrec, and Computable, with textbook definitions of minimality, uniform
+    recurrence, unique and strict ergodicity, topological and measure-theoretic
+    strong and weak mixing, total ergodicity, word complexity, and zero
+    topological entropy, and zero unformalized hypotheses.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel and official comparator across all 17 exported theorems (zero sorry, zero decide tactic or native_decide, zero set_option or maxHeartbeats overrides, depending solely on propext, Classical.choice, and Quot.sound), independent exact integer verification of initial canonicalSchedule stages n = 0..5, verbatim definition and non-vacuity audit against MathOverflow 422596, and declaration-level alignment check against paper/mathoverflow_422596.tex."
+
+alignment:
+  namespace: "Mathoverflow422596"
+  statements:
+    - source: "Lemma 3.8(1) (paper/mathoverflow_422596.tex)"
+      lean: "Mathoverflow422596.isWeaklyMixing_of_isStronglyMixing"
+      module: "Mathoverflow422596"
+      status: "proved"
+      note: "Proves that every strongly mixing Borel probability measure on Int -> Bool is measure-theoretically weakly mixing (Cesaro absolute correlation decay)."
+    - source: "Lemma 3.8(2) (paper/mathoverflow_422596.tex)"
+      lean: "Mathoverflow422596.isTotallyErgodic_of_isStronglyMixing"
+      module: "Mathoverflow422596"
+      status: "proved"
+      note: "Proves that every shift-invariant strongly mixing Borel probability measure on Int -> Bool is totally ergodic (every positive iterate shift^[k] is ergodic)."
+    - source: "Lemma 3.8(4) (paper/mathoverflow_422596.tex)"
+      lean: "Mathoverflow422596.measure_pos_of_isMinimalSubshift"
+      module: "Mathoverflow422596"
+      status: "proved"
+      note: "Proves that every shift-invariant Borel probability measure supported on a minimal binary subshift X assigns strictly positive measure to every open set meeting X."
+    - source: "Lemma 3.8(4) (paper/mathoverflow_422596.tex)"
+      lean: "Mathoverflow422596.isTopologicallyMixing_of_minimal_stronglyMixing"
+      module: "Mathoverflow422596"
+      status: "proved"
+      note: "Proves that every minimal binary subshift carrying a shift-invariant measure-theoretically strongly mixing Borel probability measure is topologically strongly mixing and topologically weakly mixing."
+    - source: "Lemma 3.8(3) (paper/mathoverflow_422596.tex)"
+      lean: "Mathoverflow422596.noAtoms_of_stronglyMixing"
+      module: "Mathoverflow422596"
+      status: "proved"
+      note: "Proves that every non-Dirac shift-invariant strongly mixing Borel probability measure on Int -> Bool is non-atomic (mu {x} = 0 for every x)."
+    - source: "Theorem 1 (paper/mathoverflow_422596.tex)"
+      lean: "Mathoverflow422596.dualBlockSubshift_strictlyErgodic_and_mixing"
+      module: "Mathoverflow422596"
+      status: "proved"
+      note: "Proves that for every AdmissibleSchedule P, dualBlockSubshift P is an uncountable, infinite, uniformly recurrent, minimal, topologically strongly and weakly mixing binary subshift admitting a unique shift-invariant Borel probability measure mu that is strictly ergodic, measure-theoretically strongly and weakly mixing, totally ergodic, non-atomic, and strictly positive on open sets meeting dualBlockSubshift P."
+    - source: "Theorem 2(1) (paper/mathoverflow_422596.tex)"
+      lean: "Mathoverflow422596.dualBlockSubshift_wordComplexity_le"
+      module: "Mathoverflow422596"
+      status: "proved"
+      note: "Establishes the explicit linear-in-q single-transition spacer word-complexity upper bound on dualBlockSubshift P for all 1 <= q <= Q whenever Q <= blockLen P (n + 1) and Q <= spacerFloor P k for all k >= n + 1."
+    - source: "Theorem 2(2) (paper/mathoverflow_422596.tex)"
+      lean: "Mathoverflow422596.dualBlockSubshift_language_eq_stage"
+      module: "Mathoverflow422596"
+      status: "proved"
+      note: "Proves exact finite-stage language stabilization for P.m k = k / 2: under Q <= blockLen P (n + 1) and Q <= spacerFloor P k for all k >= n + 1, a word w of length <= Q lies in subshiftLanguage (dualBlockSubshift P) iff w is an infix of dualBlockA P (2 n + 3)."
+    - source: "Theorem 3 and Section 5.2 (paper/mathoverflow_422596.tex)"
+      lean: "Mathoverflow422596.canonicalDecide_iff"
+      module: "Mathoverflow422596"
+      status: "proved"
+      note: "Proves that w lies in subshiftLanguage canonicalSubshift if and only if the finite-stage Boolean procedure canonicalDecide w returns true."
+    - source: "Theorem 3 and Section 5.2 (paper/mathoverflow_422596.tex)"
+      lean: "Mathoverflow422596.canonicalDecide_primrec_and_computable"
+      module: "Mathoverflow422596"
+      status: "proved"
+      note: "Proves that canonicalDecide is both primitive recursive (Primrec) and Turing computable (Computable)."
+    - source: "Theorem 3 (paper/mathoverflow_422596.tex); explicit computable near-linear resolution of MathOverflow question 422596"
+      lean: "Mathoverflow422596.canonicalSubshift_main"
+      module: "Mathoverflow422596"
+      status: "proved"
+      note: "Proves that the parameter-free subshift canonicalSubshift is uncountable, uniformly recurrent, strictly ergodic, topologically and measure-theoretically strongly mixing, zero-entropy, and primitive recursively decidable with p(q) <= C q (log q) (log (log (log q)))^2 for all q >= 16, sum 1 / p(q) = +infty, and p(q) = o(q (log q) (log (log q))^eps) for every eps > 0."
+    - source: "Theorem 4(1) (paper/mathoverflow_422596.tex)"
+      lean: "Mathoverflow422596.exists_minimal_stronglyMixing_of_factorial_summable"
+      module: "Mathoverflow422596"
+      status: "proved"
+      note: "Proves that for every eventually positive f : Nat -> Real with f(q) / q eventually nondecreasing and sum n! / f(n!) < infty, there exists an admissible schedule P such that dualBlockSubshift P has zero topological entropy and wordComplexity (dualBlockSubshift P) q / f q -> 0."
+    - source: "Theorem 4(2) (paper/mathoverflow_422596.tex)"
+      lean: "Mathoverflow422596.exists_minimal_stronglyMixing_of_summable_inv"
+      module: "Mathoverflow422596"
+      status: "proved"
+      note: "Deduces via Olivier's theorem that for every eventually positive f : Nat -> Real with f(q) / q eventually nondecreasing and sum 1 / f(q) < infty, there exists an admissible schedule P such that dualBlockSubshift P has zero topological entropy and wordComplexity (dualBlockSubshift P) q / f q -> 0."
+    - source: "Theorem 5 (paper/mathoverflow_422596.tex)"
+      lean: "Mathoverflow422596.exists_minimal_stronglyMixing_subsequence_arbitrary_superlinear"
+      module: "Mathoverflow422596"
+      status: "proved"
+      note: "Proves that for every f : Nat -> Real with f(q) / q -> +infty (without monotonicity or summability), there exist an admissible schedule P and a strictly increasing sequence qSeq such that dualBlockSubshift P has zero topological entropy and wordComplexity (dualBlockSubshift P) (qSeq k) / f (qSeq k) -> 0."
+    - source: "Theorem 6 (paper/mathoverflow_422596.tex; companion formalization after Ferenczi 1996 and Creutz 2026)"
+      lean: "Mathoverflow422596.wordComplexity_superlinear_of_stronglyMixing"
+      module: "Mathoverflow422596"
+      status: "proved"
+      note: "Proves that every binary subshift supporting a non-Dirac shift-invariant measure-theoretically strongly mixing Borel probability measure has strictly superlinear word complexity p_X(q) / q -> +infty."
+    - source: "Theorem 6 (minimal corollary) (paper/mathoverflow_422596.tex; companion formalization after Ferenczi 1996 and Creutz 2026)"
+      lean: "Mathoverflow422596.wordComplexity_superlinear_of_minimal_stronglyMixing"
+      module: "Mathoverflow422596"
+      status: "proved"
+      note: "Deduces that every nontrivial minimal binary subshift carrying a shift-invariant measure-theoretically strongly mixing Borel probability measure satisfies p_X(q) / q -> +infty."
+    - source: "Theorems 1-6 (paper/mathoverflow_422596.tex); combined intrinsic resolution of MathOverflow question 422596"
+      lean: "Mathoverflow422596.mathoverflow_422596"
+      module: "Mathoverflow422596"
+      status: "proved"
+      note: "Combines in intrinsic subshift terms the explicit primitive recursively decidable minimal strictly ergodic strongly mixing binary subshift of complexity O(q log q (log log log q)^2) and non-summable reciprocal, the factorial-summable o(f(q)) envelope, the arbitrary superlinear subsequence realization, and the universal superlinear lower bound."
