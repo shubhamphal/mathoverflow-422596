@@ -5,6 +5,7 @@ public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 @[expose] public section
+set_option maxSynthPendingDepth 3
 
 namespace Mathoverflow422596
 

@@ -2919,7 +2919,7 @@ private lemma qch {α : Type*} [MeasurableSpace α] {ν : ZV α} [XY ν]
   have et:MemLp (Y : α → ℝ) 2 ν:=Lp.memLp Y
   have er:=eLpNorm_le_eLpNorm_of_exponent_le (μ:=ν) (f:=(Y : α → ℝ))
    (p:=1) (q:=2) (by norm_num)
-  have eh:eLpNorm (Y : α → ℝ) 2 ν ≠ ⊤:=et.2.ne;have ek:=toReal_mono eh er;rw[←Lp.norm_def Y] at ek
+  have eh:eLpNorm (Y : α → ℝ) 2 ν ≠ ⊤:=et.ne;have ek:=toReal_mono eh er;rw[←Lp.norm_def Y] at ek
   have eo:(eLpNorm (Y : α → ℝ) 1 ν).toReal = ∫ x,‖(Y : α → ℝ) x‖ ∂ν:=by
    rw[integral_norm_eq_lintegral_enorm (Lp.aestronglyMeasurable Y),eLpNorm_one_eq_lintegral_enorm]
   rwa[eo] at ek
@@ -3864,8 +3864,8 @@ private lemma qcD {P : zS} (hP : zA P) {s : ℕ → ℕ} (eu : ∀ ℓ : ℕ, 1 
    _ = ε^2:=add_halves _
  have eH:(∫ x,|g x| ∂(qa P))^2 ≤ ∫ x,(g x)^2 ∂(qa P):=by
   have h1:=eLpNorm_le_eLpNorm_of_exponent_le (μ:=qa P) (f:=g) (p:=1) (q:=2) (by norm_num)
-  have ew:=toReal_mono eb.2.ne h1;have eE:(eLpNorm g 1 (qa P)).toReal = ∫ x,|g x| ∂(qa P):=by
-   have :=integral_norm_eq_lintegral_enorm eb.1;simp only[norm_eq_abs] at this
+  have ew:=toReal_mono eb.ne h1;have eE:(eLpNorm g 1 (qa P)).toReal = ∫ x,|g x| ∂(qa P):=by
+   have :=integral_norm_eq_lintegral_enorm eb.aestronglyMeasurable;simp only[norm_eq_abs] at this
    rw[this,eLpNorm_one_eq_lintegral_enorm]
   have eA:(eLpNorm g 2 (qa P)).toReal^2 = ∫ x,(g x)^2 ∂(qa P):=by
    have h2:=MemLp.eLpNorm_eq_integral_rpow_norm
