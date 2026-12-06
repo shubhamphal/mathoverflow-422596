@@ -2918,7 +2918,7 @@ private lemma qch {α : Type*} [MeasurableSpace α] {ν : ZV α} [XY ν]
  rw[ed];have eg:(∫ x,‖(Y : α → ℝ) x‖ ∂ν) ≤ ‖Y‖:=by
   have et:MemLp (Y : α → ℝ) 2 ν:=Lp.memLp Y
   have er:=eLpNorm_le_eLpNorm_of_exponent_le (μ:=ν) (f:=(Y : α → ℝ))
-   (p:=1) (q:=2) (by norm_num) (Lp.aestronglyMeasurable Y)
+   (p:=1) (q:=2) (by norm_num)
   have eh:eLpNorm (Y : α → ℝ) 2 ν ≠ ⊤:=et.2.ne;have ek:=toReal_mono eh er;rw[←Lp.norm_def Y] at ek
   have eo:(eLpNorm (Y : α → ℝ) 1 ν).toReal = ∫ x,‖(Y : α → ℝ) x‖ ∂ν:=by
    rw[integral_norm_eq_lintegral_enorm (Lp.aestronglyMeasurable Y),eLpNorm_one_eq_lintegral_enorm]
@@ -3331,7 +3331,8 @@ private lemma y2 {P : zS} (Y : zA P) {k : ℕ} (hk : 1 ≤ k) (es : IsErgodicFor
      sum_const,ZM,nsmul_eq_mul]
  have ek:(∑ a∈range (blockLen P n),(k:ℝ)*((qa P).real (qb P n a)/((P.r n+1:ℕ):ℝ))) ≤
   (k:ℝ)/((P.r n+1:ℕ):ℝ):=by
-  rw[←Finset.mul_sum,←sum_div];have ee:(∑ a∈range (blockLen P n),(qa P).real (qb P n a))≤1:=by
+  rw[←Finset.mul_sum,←Finset.sum_div]
+  have ee:(∑ a∈range (blockLen P n),(qa P).real (qb P n a))≤1:=by
    rw[←measureReal_biUnion_finset (qz P Y.m_le (Ya Y) (Yb Y) n).2 (fun a _=>qA P n a)]
    exact qV
   calc
@@ -3862,7 +3863,7 @@ private lemma qcD {P : zS} (hP : zA P) {s : ℕ → ℕ} (eu : ∀ ℓ : ℕ, 1 
    _ < ε^2/2 + ε^2/2:=by linarith
    _ = ε^2:=add_halves _
  have eH:(∫ x,|g x| ∂(qa P))^2 ≤ ∫ x,(g x)^2 ∂(qa P):=by
-  have h1:=eLpNorm_le_eLpNorm_of_exponent_le (μ:=qa P) (f:=g) (p:=1) (q:=2) (by norm_num) eb.1
+  have h1:=eLpNorm_le_eLpNorm_of_exponent_le (μ:=qa P) (f:=g) (p:=1) (q:=2) (by norm_num)
   have ew:=toReal_mono eb.2.ne h1;have eE:(eLpNorm g 1 (qa P)).toReal = ∫ x,|g x| ∂(qa P):=by
    have :=integral_norm_eq_lintegral_enorm eb.1;simp only[norm_eq_abs] at this
    rw[this,eLpNorm_one_eq_lintegral_enorm]
@@ -4598,7 +4599,7 @@ private lemma qc0 {P : zS} (hP : zA P) : Measurable (qaB P) := by
  · exact MeasurableSet.univ
 private noncomputable def qZ (P : zS) (x : ℝ) : ℤ → Bool :=fun z=>qaB P (y6 P z x)
 private lemma qcM {P : zS} (Y : zA P) : Measurable (qZ P) :=
- measurable_pi_lambda _ (fun z=>(qc0 Y).comp (qc5 Y z))
+ measurable_pi_iff.mpr (fun z=>(qc0 Y).comp (qc5 Y z))
 private lemma qdv {P : zS} (Y : zA P) {x : ℝ} (hx : x ∈ yF P) : qZ P (qd P x) = shift (qZ P x) := by
  ext z;exact congrArg (qaB P) (qdg Y z hx)
 private lemma qa5 {P : zS} (Y : zA P) (t : ℕ) {x : ℝ} (hx : x ∈ yF P) :
@@ -4647,7 +4648,7 @@ private lemma qaO {P : zS} (hP : zA P) : ∃ μ : ZV (ℤ → Bool),IsStrictlyEr
  have :=qo hP;have eb:=qcM hP;have es:=qU hP
  let μ : ZV (ℤ → Bool) :=MeasureTheory.Measure.map (qZ P) (qa P)
  have ec:qa P (yF P)ᶜ = 0 :=(prob_compl_eq_zero_iff (qcE P)).mpr (qbt hP)
- have ei:XY μ :=MeasureTheory.Measure.isProbabilityMeasure_map eb.aemeasurable
+ have ei:XY μ :=MeasureTheory.isProbabilityMeasure_map eb.aemeasurable
  have eh:=qL P hP.m_le (Ya hP) (Yb hP);have hμX : μ (Xp P)=1:=by
   rw[XB eb eh.1.measurableSet]
   exact WB prob_le_one ((qbt hP).symm.le.trans (Zi (fun x hx=>qcr hP hx)))
@@ -4664,7 +4665,7 @@ private lemma qaO {P : zS} (hP : zA P) : ∃ μ : ZV (ℤ → Bool),IsStrictlyEr
  have ed:zo shift μ μ:=by
   refine⟨qap.measurable,MeasureTheory.Measure.ext (fun E hE=>?_)⟩
   rw[MeasureTheory.Measure.map_apply qap.measurable hE,XB eb (qap.measurable hE),XB eb hE]
-  have h1:=Y 1 hE MeasurableSet.univ;simp only[univ_inter,iterate_one] at h1
+  have h1:=Y 1 hE MeasurableSet.univ;simp only[Set.univ_inter,iterate_one] at h1
   rw[h1,es.measure_preimage (eb hE).nullMeasurableSet]
  have eg:Xj (Xp P) μ:=⟨ei,hμX,ed⟩;have eo:IsStronglyMixingMeasure μ:=by
   intro A B hA hB;have en:zi (qZ P ⁻¹' A):=eb hA;have er:zi (qZ P ⁻¹' B):=eb hB
@@ -4678,7 +4679,7 @@ private lemma qaO {P : zS} (hP : zA P) : ∃ μ : ZV (ℤ → Bool),IsStrictlyEr
   have ef:Tendsto (fun t=>μ (A∩shift^[t] ⁻¹' B)) atTop _ :=ek.congr (fun t=>by
     dsimp only[comp_apply,μ]
     rw[MeasureTheory.Measure.map_apply eb (hA.inter ((qap.measurable.iterate t) hB)),
-     preimage_inter,Y t hB en,Zg,
+     Set.preimage_inter,Y t hB en,Zg,
      ofReal_toReal (ZW _ _)])
   have ee:ENNReal.ofReal ((qa P).real (qZ P ⁻¹' A)*(qa P).real (qZ P ⁻¹' B)) = μ A * μ B:=by
    dsimp only[μ]
@@ -6724,8 +6725,9 @@ theorem canonicalDecide_primrec_and_computable :
     Primrec canonicalDecide ∧ Computable canonicalDecide := by
  have ee:Primrec₂ listInfixBool:=by
   have ed:Primrec (fun xs:List Bool=>xs.foldl Bool.or false) :=
-   Primrec.list_foldl Primrec.id (z0 false)
-    (Primrec.cond (Primrec.fst.comp Primrec.snd) (z0 true) (Primrec.snd.comp Primrec.snd)).to₂
+   (Primrec.list_foldl Primrec.id (z0 false) (Primrec.cond (Primrec.fst.comp Primrec.snd)
+    (z0 true) (Primrec.snd.comp Primrec.snd)).to₂).of_eq
+    (fun _=>by congr 1;funext a _;cases a<;>rfl)
   have ej:listInfixBool=fun w u:List Bool =>((List.range (u.length+1)).map
     (fun i=>(u.drop i).take w.length == w)).foldl Bool.or false:=by
    ext w u;unfold listInfixBool
